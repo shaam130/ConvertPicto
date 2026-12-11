@@ -490,6 +490,9 @@ with sync_playwright() as p:
         if im.size != (cw, ch): failures.append(f"crop {pid}: got {im.size}, expected {(cw, ch)}")
         if [round(v) for v in im.info.get("dpi", (0, 0))] != [300, 300]: failures.append(f"crop {pid}: JPG not tagged 300 DPI")
         if pg3.eval_on_selector("#cropSwapGroup", "e => e.hidden"): failures.append(f"crop {pid}: landscape box hidden")
+    for pid, cw, ch in [("vn", 472, 709), ("cnv", 354, 472)]:
+        pg3.select_option("#cropPreset", pid); d, im = _crop_out()
+        if im.size != (cw, ch): failures.append(f"crop {pid}: got {im.size}, expected {(cw, ch)}")
     pg3.select_option("#cropPreset", "p4x6"); pg3.check("#cropSwap"); d, im = _crop_out()
     if im.size != (1800, 1200): failures.append(f"crop 4x6 landscape: got {im.size}")
     r = pg3.eval_on_selector("#cropBox", "e => { const b = e.getBoundingClientRect(); return b.width / b.height; }")
@@ -501,7 +504,7 @@ with sync_playwright() as p:
     pg3.close()
 
     # ---- 11c. India and print-size pages: preset preselected, 250 KB prefilled, output size and limit hold ----
-    for slug, preset, size, kb in [("india-passport-photo", "in", (630, 810), "250"), ("crop-photo-to-print-size", "p4x6", (1200, 1800), "")]:
+    for slug, preset, size, kb in [("india-passport-photo", "in", (630, 810), "250"), ("crop-photo-to-print-size", "p4x6", (1200, 1800), ""), ("us-passport-photo", "us", (600, 600), "240"), ("pakistan-passport-photo", "pk", (413, 531), "20")]:
         pgx = page.context.new_page(); pgx.set_viewport_size({"width": 1100, "height": 1400})
         pgx.goto((DIST / f"{slug}.html").as_uri()); pgx.wait_for_selector("#cropPreset")
         if pgx.eval_on_selector("#cropPreset", "e => e.value") != preset: failures.append(f"{slug}: preset not preselected")

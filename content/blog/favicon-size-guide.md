@@ -4,12 +4,22 @@ h1: Favicon size and format: what you need in 2026, and how to add it
 description: What size should a favicon be? 16, 32 and 48 px in one ICO, 180 px for iPhone, 192 and 512 px for Android. Which format to use (ICO, PNG or SVG) and the HTML to paste.
 excerpt: The favicon sizes and formats you actually need, the exact HTML to paste, and the three reasons a favicon usually fails to appear.
 date: 2026-09-09
-updated: 2026-12-01
+updated: 2026-12-11
 keyword: favicon size and format
 tools: favicon-generator, resize-image, png-to-ico
 ---
 
 **The short answer.** A favicon should be **16×16, 32×32 and 48×48 pixels**, all stored in one `favicon.ico` file, plus a **180×180 PNG** for iPhones and **192×192 and 512×512 PNGs** for Android and installed web apps. For the **format**, use ICO for the classic favicon because every browser reads it, PNG for the phone icons, and optionally an SVG for a tab icon that stays sharp at any size. Then add three lines to your `<head>`, shown below.
+
+## Favicon size at a glance (2026)
+
+| Question | Answer |
+|---|---|
+| How big should a favicon be? | 16×16, 32×32 and 48×48 pixels in one `favicon.ico`, plus a 180×180 PNG for iPhones and 192×192 and 512×512 PNGs for Android |
+| What is the favicon pixel size Google wants? | A square, with a side that is a multiple of 48 pixels (48×48, 96×96 and so on), according to Google's favicon guide |
+| What resolution or DPI? | None. A favicon is measured in pixels only, so a DPI value does not matter |
+| How big is the file? | Small. Our test ICO with the three default sizes was 3.7 KB, and with six sizes up to 256 pixels it was 21.1 KB |
+| Best format? | ICO as the base file, PNG for phones, SVG as an optional extra |
 
 Half the guides online list fourteen different files, and the other half say "just use a 16×16 ICO" and leave you wondering why it looks blurry on your phone. Here is what each size and format is for, the exact code to paste, and why a favicon sometimes refuses to show up.
 

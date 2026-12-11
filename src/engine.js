@@ -553,6 +553,9 @@
       ID('us', 'United States (2×2 in)', 51, 51, [600, 600]), ID('ca', 'Canada', 50, 70), ID('cn', 'China', 33, 48),
       ID('jp', 'Japan', 35, 45), ID('au', 'Australia', 35, 45), ID('sa', 'Saudi Arabia', 40, 60), ID('kr', 'South Korea', 35, 45)]],
     ['India passport (pixels)', [{ id: 'in', label: 'India passport upload, 630×810 px (Passport Seva)', px: [630, 810], note: '630×810 pixels, the size Passport Seva asks for', dpi: 0 }]],
+    ['Visa photo uploads (pixels)', [
+      { id: 'vn', label: 'Vietnam e-visa portrait, 4×6 cm (472×709 px)', px: [472, 709], note: '472×709 pixels, which is 4×6 cm at 300 DPI', dpi: 300 },
+      { id: 'cnv', label: 'China visa online form, 354×472 px', px: [354, 472], note: '354×472 pixels, the size the Chinese visa centres ask for', dpi: 0 }]],
     ['Print sizes (inches, 300 DPI)', [
       PR('p2x3', '2×3 in', 2, 3), PR('p25x35', 'Wallet 2.5×3.5 in', 2.5, 3.5), PR('p4x6', '4×6 in', 4, 6), PR('p5x7', '5×7 in', 5, 7),
       PR('p8x10', '8×10 in', 8, 10), PR('p11x14', '11×14 in', 11, 14)]],

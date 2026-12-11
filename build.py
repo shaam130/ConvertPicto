@@ -335,7 +335,7 @@ add("passport-photo-maker", category="edit",
     card="Passport Photo Maker", card_desc="Crop to 35×45 mm, 2×2 in and more",
     lead="Pick your country, drop a front-facing photo, and drag the box over your face. The photo is cropped to the right shape and saved at the right pixel size for 300 DPI. Nothing is uploaded.",
     config={"mode": "crop", "to": "jpg", "quality": 92, "cropPreset": "uk", "dropTitle": "Drop your photo here", "dropSub": "Pick the country first, then drag the box over your face"},
-    why=[("Country presets", "The list covers the most common sizes: 35×45 mm (UK, Schengen and most EU countries, Pakistan, Japan, Australia, South Korea), 51×51 mm or 2×2 in (USA), 50×70 mm (Canada), 33×48 mm (China) and 40×60 mm (Saudi Arabia). Choose Custom for any other size."),
+    why=[("Country presets", "The list covers the most common sizes: 35×45 mm (UK, Schengen and most EU countries, Pakistan, Japan, Australia, South Korea), 51×51 mm or 2×2 in (USA), 50×70 mm (Canada), 33×48 mm (China) and 40×60 mm (Saudi Arabia). There are also presets for the Indian passport upload (630×810 pixels), the Vietnam e-visa (472×709) and the China visa online form (354×472). Choose Custom for any other size."),
          ("Saved at the right pixel size", "Online forms ask for pixels, printers ask for millimetres. The tool works at 300 DPI, so a 35×45 mm photo is saved as 413×531 pixels, and the US 2×2 in photo as 600×600. JPG files are also tagged as 300 DPI, so most photo apps print them at the right physical size."),
          ("Under the form's size limit", "Type a limit such as 100 in the Keep under box and the JPG is compressed to fit it. If it must be shrunk to fit, the result tells you."),
          ("Your photo stays on your device", "Passport photos are sensitive. Here the crop runs in your browser, with no upload and no account. Here is <a href='blog/are-online-image-converters-safe.html'>why that matters for online image tools</a>.")],
@@ -365,6 +365,44 @@ add("india-passport-photo", category="edit",
          ("Will my photo be accepted?", "This tool does not check the background, lighting, expression, glasses or head size, and the portal makes the final decision. Check the notice from your own Indian mission or the Passport Seva portal before you submit."),
          ("Can I do this on my phone?", "Yes. Drag the box with your finger and pull a corner to resize it.")],
     keywords=["indian passport photo size", "indian passport photo 630x810", "passport seva photo", "india passport photo maker", "ICAO photo india"])
+
+add("us-passport-photo", category="edit",
+    h1="US Passport and Visa Photo Maker: 2×2 Inch, 600×600 Pixels", howto="How to make a US passport or visa photo",
+    page_title=f"US Passport & Visa Photo: Crop to 2x2 in, 600x600 px, Under 240 KB | {SITE['name']}",
+    meta="Crop your photo to the US 2x2 inch square, saved at 600x600 pixels and under 240 KB for visa and DV uploads. Free, runs in your browser, no upload.",
+    card="US Passport / Visa Photo", card_desc="2×2 in, 600×600 px, under 240 KB",
+    lead="Drop a front-facing photo and drag the square over your face. The tool crops it to the US 2×2 inch shape, saves it as a 600×600 pixel JPG, and keeps it under 240 KB. Nothing is uploaded.",
+    config={"mode": "crop", "to": "jpg", "quality": 92, "cropPreset": "us", "cropMaxKb": 240, "dropTitle": "Drop your photo here", "dropSub": "Then drag the square over your face"},
+    why=[("The US shape and size", "A US passport photo is 2×2 inches (51×51 mm), a square. At 300 DPI that is exactly 600×600 pixels, because 2 inches is 600 pixels. The square here is locked to that shape, so what you crop is what you get."),
+         ("Under 240 KB", "The State Department asks for a JPEG of no more than 240 KB for visa applications and Diversity Visa entries. The Keep under box is set to 240 and the JPG is compressed to fit. Clear it if your upload page allows a larger file."),
+         ("Head size is your job", "The State Department says the head, from chin to top of hair, must measure between 1 and 1⅜ inches (25 to 35 mm) in a 2-inch photo. That is roughly half to 70% of the height. The face guide shows a rough oval, but you still need to check the head size yourself."),
+         ("Private by design", "The crop runs in your browser. Your photo is not uploaded and no account is needed. Here is <a href='/blog/how-to-check-an-image-converter-does-not-upload'>how to check that for yourself</a>.")],
+    steps=[("Drop your photo", "use a sharp, evenly lit photo taken straight on, in front of a plain white or off-white wall."), ("Drag the square", "centre your face and leave space above the head. The head should fill about half to 70% of the height."), ("Download", "save the 600×600 JPG, then upload it or print it at 2×2 inches.")],
+    faq=[("Is this the right size for an online passport renewal?", "The renewal page on travel.state.gov tells you to upload a digital photo and lets you reposition or crop it in the application. The page we read does not give a pixel size. Several third-party sites say 54 KB to 10 MB, but we could not confirm that on the official page. Use the instructions inside the application."),
+         ("Does this tool change my background to white?", "No. It crops and resizes only, and the State Department asks for an unedited photo. Take the photo in front of a plain white or off-white wall with no shadows."),
+         ("Can I print the result?", "Yes. The JPG is tagged as 300 DPI, so most photo apps and print shops print it at 2×2 inches. Print at 100% or actual size, not fit to page. The State Department says photocopies and scans are not accepted for paper applications, so use real photo paper."),
+         ("Will my photo be accepted?", "This tool does not check the background, lighting, expression, glasses or head size, and the State Department makes the final decision. Our <a href='/blog/us-passport-photo-size-2x2-600x600'>US passport photo size guide</a> lists what the official pages say."),
+         ("Can I use it on my phone?", "Yes. Drag the square with your finger and pull a corner to resize it.")],
+    keywords=["us passport photo size", "2x2 passport photo", "600x600 passport photo", "us visa photo size", "dv lottery photo size"])
+
+add("pakistan-passport-photo", category="edit",
+    h1="Pakistan Passport Photo Maker: 35×45 mm, Under 20 KB", howto="How to make a Pakistan passport photo",
+    page_title=f"Pakistan Passport Photo: Crop to 35x45 mm, Under 20 KB | {SITE['name']}",
+    meta="Crop your photo to 35x45 mm for the Pakistan passport e-Services upload and keep the JPG under 20 KB. Free, runs in your browser, no upload.",
+    card="Pakistan Passport Photo", card_desc="35×45 mm, under 20 KB",
+    lead="Drop a front-facing photo and drag the box over your head and shoulders. The tool crops it to 35×45 mm (413×531 pixels) and compresses the JPG to fit under 20 KB, shrinking the picture slightly only if it has to. Nothing is uploaded.",
+    config={"mode": "crop", "to": "jpg", "quality": 92, "cropPreset": "pk", "cropMaxKb": 20, "dropTitle": "Drop your photo here", "dropSub": "Then drag the box over your head and shoulders"},
+    why=[("The size on the DGI&P page", "The DGI&P e-Services page for passport applications asks for a photo 45 mm high by 35 mm wide. The box here is locked to that shape. At 300 DPI the saved file is 413×531 pixels."),
+         ("Under 20 KB", "The same page says the file should be up to 20 KB. The Keep under box is set to 20 and the JPG is compressed to fit, and the result tells you if it had to shrink. If your portal screen allows a larger file, clear the box."),
+         ("Read the cut-down rule", "The DGI&P page says it does not accept photos cut down from larger pictures or edited in other software. This tool crops, so run the result through the portal's own Photograph Verification box before you submit. Our guide explains this."),
+         ("Private by design", "The crop runs in your browser. Your photo is not uploaded and no account is needed. Here is <a href='/blog/how-to-check-an-image-converter-does-not-upload'>how to check that for yourself</a>.")],
+    steps=[("Take the photo", "use daylight, a plain white wall, and keep the camera 1.3 to 2.5 metres away, as the NADRA guidelines suggest."), ("Drag the box", "make your head and shoulders fill it, with your face in the centre."), ("Download", "save the JPG, then test it in the portal's verification box.")],
+    faq=[("Will the portal accept a cropped photo?", "We do not know. The DGI&P page says photos cut down from larger pictures are not accepted, and it does not say how it checks that. Test the file in the verification box on the e-Services page. If it is rejected, retake the photo against a white wall or use a studio."),
+         ("Why is the file so small?", "The DGI&P page says up to 20 KB. A 413×531 JPG is normally bigger than that, so the tool lowers the quality until it fits. Plain backgrounds and even lighting give the best result at that size."),
+         ("Does this tool make the background white?", "No. It crops and resizes only. Take the photo in front of a plain white wall, at least 50 cm away from it, so there are no shadows."),
+         ("Is this also the CNIC photo size?", "We did not find a CNIC photo size in millimetres in the NADRA photograph guidelines, so we do not claim one. Follow the instructions in the NADRA application you are using."),
+         ("Can I use it on my phone?", "Yes. Drag the box with your finger and pull a corner to resize it.")],
+    keywords=["pakistan passport photo size", "pakistan passport photo 20kb", "35x45 mm photo pakistan", "dgip photo requirements", "nadra photo size"])
 
 add("crop-photo-to-print-size", category="edit",
     h1="Crop a Photo to a Print Size (4×6, 5×7, 8×10, Wallet)", howto="How to crop a photo to a print size",
@@ -884,6 +922,19 @@ TOOL_EXTRA["crop-photo-to-print-size"] = (
     '<tr><td>11×14 in</td><td>3300×4200</td><td>27.9×35.6</td><td>85%</td></tr>'
     '</tbody></table></div>'
     '<p>A phone photo is 4:3, so a 4×6 print removes about 11% of it. Shops also disagree about what "wallet size" means. Details and sources: <a href="/blog/photo-print-sizes-inches-cm-pixels">photo print sizes in inches, cm and pixels</a>.</p></section>')
+
+TOOL_EXTRA["us-passport-photo"] = (
+    '<section class="section"><h2>What the State Department says</h2>'
+    '<p>We read the Department of State photo pages in December 2026. Here is what they state for each kind of photo.</p>'
+    '<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>What we found</th></tr></thead><tbody>'
+    '<tr><td>Paper photo size</td><td>2×2 inches (51×51 mm)</td></tr>'
+    '<tr><td>Head size</td><td>Between 1 and 1⅜ inches (25 to 35 mm), chin to top of head</td></tr>'
+    '<tr><td>Colour and background</td><td>One colour photo on a plain white or off-white background, no shadows</td></tr>'
+    '<tr><td>How recent</td><td>Taken within the last 6 months</td></tr>'
+    '<tr><td>Editing</td><td>The original, unedited photo. No filters or digital changes</td></tr>'
+    '<tr><td>Visa and DV digital file</td><td>JPEG, no more than 240 KB, square (the State Department photo tool crops to 600×600 pixels)</td></tr>'
+    '</tbody></table></div>'
+    '<p>Details, sources and the limits of what we could confirm: <a href="/blog/us-passport-photo-size-2x2-600x600">US passport photo size guide</a>.</p></section>')
 
 import pair_extra as _pe
 TOOL_EXTRA.update(_pe.BLOCKS)
