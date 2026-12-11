@@ -5,7 +5,7 @@ description: Most online image converters upload your files to a server. Here's 
 excerpt: Most converters upload your file to a server you know nothing about. Here's how to tell which ones do, and when it actually matters.
 date: 2026-09-09
 keyword: are online image converters safe
-tools: png-to-jpg, compress-png, image-to-pdf
+tools: passport-photo-maker, crop-image, compress-image-to-100kb, png-to-jpg, compress-png, image-to-pdf
 ---
 
 You have a scanned passport, a signed contract, or a photo of something private, and it needs to be a different format. You search "convert JPG to PDF", click the first result, drag the file in, and download the result.
@@ -70,7 +70,7 @@ You don't have to take anyone's word for it. There are two reliable checks, and 
 
 Neither test requires any technical knowledge beyond finding the menu. The offline one is the easier of the two and is genuinely conclusive.
 
-:::note **This site passes both tests.** Every tool on ConvertPicto runs in your browser using the Canvas API. You can load a page, switch off your connection, and keep converting. There's no upload endpoint because there's no server that could receive one.:::
+:::note **This site passes both tests.** Every tool on ConvertPicto runs in your browser using the Canvas API. You can load a page, switch off your connection, and keep converting. There's no upload endpoint because there's no server that could receive one. Here is [how to check that yourself](/blog/how-to-check-an-image-converter-does-not-upload), in five minutes.:::
 
 ## The trade-offs of the browser-based approach
 

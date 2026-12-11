@@ -26,6 +26,9 @@ MOTIFS = {
     "compress-image-to-specific-size-kb": ("shrink", "How-to"),
     "webp-vs-png": ("formats", "Measured"),
     "how-to-fix-grainy-photos": ("shrink", "How-to"),
+    "passport-photo-size-guide": ("idphoto", "Guide"),
+    "how-to-convert-png-to-jpg": ("formats", "How-to"),
+    "does-converting-jpg-to-png-improve-quality": ("check", "Measured"),
 }
 
 BG_A, BG_B = (30, 27, 75), (99, 102, 241)       # deep indigo -> brand indigo
@@ -146,8 +149,20 @@ def m_shrink(d, T):
     _line(d, [(740, 470), (960, 470)], 6, (255, 255, 255, 140))
 
 
+def m_idphoto(d, T):
+    _rr(d, (770, 130, 1060, 500), 18, fill=(255, 255, 255))
+    _rr(d, (790, 150, 1040, 480), 10, fill=(226, 232, 240))
+    d.ellipse((865 * S, 205 * S, 965 * S, 325 * S), fill=(99, 102, 241))
+    d.pieslice((825 * S, 335 * S, 1005 * S, 520 * S), 180, 360, fill=(99, 102, 241))
+    _rr(d, (790, 470, 1040, 480), 0, fill=(226, 232, 240))
+    for x0, y0, dx, dy in [(790, 150, 1, 1), (1040, 150, -1, 1), (790, 480, 1, -1), (1040, 480, -1, -1)]:
+        _line(d, [(x0, y0 + 36 * dy), (x0, y0), (x0 + 36 * dx, y0)], 6, (168, 85, 247))
+    _rr(d, (930, 430, 1130, 490), 16, fill=(196, 181, 253), outline=WHITE, width=4 * S)
+    d.text((1030 * S, 460 * S), "35×45 mm", font=_font(28), fill=(49, 46, 129), anchor="mm")
+
+
 MOTIF_FN = {"chart": m_chart, "formats": m_formats, "pdf": m_pdf, "lock": m_lock, "favicon": m_favicon,
-            "check": m_check, "resize": m_resize, "code": m_code, "shrink": m_shrink}
+            "check": m_check, "resize": m_resize, "code": m_code, "shrink": m_shrink, "idphoto": m_idphoto}
 
 
 def make_cover(slug, title, out_dir, brand="ConvertPicto", logo=None):

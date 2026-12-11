@@ -70,9 +70,9 @@ AVIF is derived from the AV1 video codec, and it's genuinely impressive: typical
 
 ## GIF and SVG — different jobs entirely
 
-**GIF** is limited to 256 colours and compresses poorly. Its one remaining purpose is short animations, and even there, a muted autoplaying MP4 or WebM is smaller and looks better. For a still image, GIF is essentially never the right answer.
+**GIF** is limited to 256 colours and compresses poorly. Its one remaining purpose is short animations, and even there, a muted autoplaying MP4 or WebM is smaller and looks better. For a still image, GIF is essentially never the right answer. If you have a GIF you only need as a picture, [GIF to JPG](/gif-to-jpg) takes its first frame and gives you a much smaller file.
 
-**SVG** isn't a pixel format at all — it's a set of drawing instructions, so it stays perfectly sharp at any size and is usually tiny. Use it for logos, icons and simple illustrations that were drawn as vectors. It can't represent a photograph. You'll sometimes need to rasterise an SVG into PNG for platforms that don't accept vectors.
+**SVG** isn't a pixel format at all — it's a set of drawing instructions, so it stays perfectly sharp at any size and is usually tiny. Use it for logos, icons and simple illustrations that were drawn as vectors. It can't represent a photograph. You'll sometimes need to rasterise an SVG into PNG for platforms that don't accept vectors. [SVG to JPG](/svg-to-jpg) works for flat or gradient artwork when you do not need transparency.
 
 :::tool svg-to-png|Convert SVG to PNG:::
 

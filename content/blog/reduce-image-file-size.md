@@ -46,6 +46,8 @@ Different formats are good at different kinds of image, and using the wrong one 
 
 If you're unsure which camp an image is in, ask whether it came from a camera. If yes, it's a photo. If it came from software, it's a graphic.
 
+One format to watch for is **BMP**, which stores every pixel with no compression at all. In our tests a 512×512 photo was 768 KB as a BMP whatever it showed. Converting BMP photos to JPG with [BMP to JPG](/bmp-to-jpg) left files at 5% to 8% of the BMP size.
+
 ## Step 3: compress properly
 
 Now, and only now, does the quality slider matter.

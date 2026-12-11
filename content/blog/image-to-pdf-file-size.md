@@ -5,7 +5,7 @@ description: Five photos combined into one PDF at three quality levels and two p
 excerpt: Page size does not change the file size, but quality does, a lot. Measured PDF sizes from JPG and PNG sources.
 date: 2026-10-23
 keyword: image to pdf file size
-tools: jpg-to-pdf, png-to-pdf, image-to-pdf
+tools: jpg-to-pdf, png-to-pdf, webp-to-pdf, combine-images-to-pdf, image-to-pdf
 ---
 
 You drop five photos into an image-to-PDF tool and get back one PDF. Is it going to be a modest download or a 20 MB email attachment? We measured what really controls the size.

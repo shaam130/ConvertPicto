@@ -1,18 +1,17 @@
 ---
-title: How to Make a Favicon — Sizes, Formats and Code (2026 Guide)
-h1: How to make a favicon: every size and format you actually need
-description: A complete favicon guide for 2026 — which sizes matter, ICO vs PNG vs SVG, the exact HTML to paste, and why your favicon might not be showing up.
-excerpt: Which sizes you actually need, the exact HTML to paste, and the three reasons a favicon usually fails to appear.
+title: Favicon Size and Format: Every Size You Need, and the Code (2026)
+h1: Favicon size and format: what you need in 2026, and how to add it
+description: What size should a favicon be? 16, 32 and 48 px in one ICO, 180 px for iPhone, 192 and 512 px for Android. Which format to use (ICO, PNG or SVG) and the HTML to paste.
+excerpt: The favicon sizes and formats you actually need, the exact HTML to paste, and the three reasons a favicon usually fails to appear.
 date: 2026-09-09
-keyword: favicon size guide
+updated: 2026-12-01
+keyword: favicon size and format
 tools: favicon-generator, resize-image, png-to-ico
 ---
 
-Favicons are one of those small tasks that look like a two-minute job and turn into an afternoon. Half the guides online list fourteen different files. The other half say "just use a 16×16 ICO" and leave you wondering why it looks blurry on your phone.
+**The short answer.** A favicon should be **16×16, 32×32 and 48×48 pixels**, all stored in one `favicon.ico` file, plus a **180×180 PNG** for iPhones and **192×192 and 512×512 PNGs** for Android and installed web apps. For the **format**, use ICO for the classic favicon because every browser reads it, PNG for the phone icons, and optionally an SVG for a tab icon that stays sharp at any size. Then add three lines to your `<head>`, shown below.
 
-Here's what you actually need in 2026, why, and the exact code to paste.
-
-:::note **The short answer.** For most sites: one `favicon.ico` containing 16, 32 and 48 pixel versions, one 180×180 PNG for iPhones, and three lines in your `<head>`. That's it. Everything beyond that is optional polish.:::
+Half the guides online list fourteen different files, and the other half say "just use a 16×16 ICO" and leave you wondering why it looks blurry on your phone. Here is what each size and format is for, the exact code to paste, and why a favicon sometimes refuses to show up.
 
 ## Favicon size: what each size is for
 
@@ -45,6 +44,8 @@ The pragmatic combination: **ICO for the classic favicon, PNG for iOS and Androi
 | SVG | Chrome, Firefox and Edge | One sharp icon at every size, optional dark mode |
 
 How big is the ICO file? We made one from an 800×500 PNG logo with our [favicon generator](/favicon-generator) and read it back with an image library. With the default 16, 32 and 48 pixel sizes it was 3.7 KB. With six sizes (16, 32, 48, 64, 128 and 256 pixels) the same file was 21.1 KB, about six times larger, and it still contained exactly the sizes we had ticked. For a favicon, the three small sizes are all most sites need, and they keep the file tiny.
+
+You do not need a PNG to start from. The same three sizes can be made from a [JPG](/jpg-to-ico), a [WebP](/webp-to-ico) or a vector [SVG](/svg-to-ico) logo, and the result is the same kind of small ICO file. A photo works as a test, but only a simple logo stays readable at 16 pixels.
 
 :::tool favicon-generator|Generate a multi-size favicon.ico:::
 

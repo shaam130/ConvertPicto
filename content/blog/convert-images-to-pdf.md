@@ -1,16 +1,17 @@
 ---
-title: How to Combine Images Into One PDF (Free, No Upload)
-h1: How to combine multiple images into one PDF
+title: How to Combine Images Into One PDF on Windows, Mac, iPhone and Android
+h1: How to combine multiple images into one PDF, on any device
 description: Turn photos, scans or screenshots into a single PDF — on Windows, Mac, iPhone, Android or in your browser. Page sizes, orientation, file size and the scanning mistakes worth avoiding.
 excerpt: Every method, on every device — plus the page-size and quality settings that decide whether your PDF is 200 KB or 20 MB.
 date: 2026-09-09
-keyword: combine images into one pdf
+updated: 2026-12-01
+keyword: how to combine images into one pdf
 tools: combine-images-to-pdf, image-to-pdf, jpg-to-pdf, compress-jpg, rotate-image
 ---
 
 Turning a stack of photos or scans into one PDF is one of those tasks everyone needs occasionally and nobody remembers how to do. Every operating system can do it, none of them makes it obvious, and the settings that matter aren't the ones you're offered first.
 
-Here's how to do it wherever you are, and what the settings actually change.
+**The quickest way:** open our free tool to [combine images into one PDF](/combine-images-to-pdf), drop in your photos, put them in order, and download a single PDF. It works in any browser, on a phone too, and nothing is uploaded. If you'd rather use what's already on your device, here's how to do it on Windows, Mac, iPhone and Android, and what the settings actually change.
 
 ## Why PDF at all?
 

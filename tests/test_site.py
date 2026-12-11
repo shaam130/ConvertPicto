@@ -453,6 +453,67 @@ with sync_playwright() as p:
     if page.evaluate("() => document.documentElement.getAttribute('data-theme')") not in ("dark", "light"): failures.append("theme toggle did nothing")
     print(f"ok  home search ({vis}/{total} for 'pdf'), theme toggle")
 
+    # ---- 11b. crop tool: ID presets give exact pixel sizes, the box is locked to the shape, the KB limit holds ----
+    pg3 = page.context.new_page(); pg3.set_viewport_size({"width": 1100, "height": 1400})
+    pg3.goto((DIST / "passport-photo-maker.html").as_uri()); pg3.wait_for_selector("#cropPreset")
+    if not pg3.eval_on_selector("#cropPanel", "e => e.hidden"): failures.append("crop: editor visible before an image is dropped")
+    pg3.set_input_files("#fileInput", [str(A / "photo.png")])
+    pg3.wait_for_selector(".result-row.done", timeout=20000)
+    def _crop_out():
+        pg3.wait_for_timeout(800); pg3.wait_for_function("() => !document.querySelector('.result-row.pending, .result-row.updating')", timeout=20000)
+        d = fetch_blob(pg3, pg3.query_selector("#resultsList .result-row a.btn-primary").get_attribute("href"))
+        im = Image.open(io.BytesIO(d)); im.load(); return d, im
+    for pid, cw, ch in [("uk", 413, 531), ("us", 600, 600), ("ca", 591, 827), ("cn", 390, 567), ("sa", 472, 709)]:
+        pg3.select_option("#cropPreset", pid); d, im = _crop_out()
+        if im.size != (cw, ch): failures.append(f"crop {pid}: got {im.size}, expected {(cw, ch)}")
+        if [round(v) for v in im.info.get("dpi", (0, 0))] != [300, 300]: failures.append(f"crop {pid}: JPG not tagged 300 DPI ({im.info.get('dpi')})")
+        r = pg3.eval_on_selector("#cropBox", "e => { const b = e.getBoundingClientRect(); return b.width / b.height; }")
+        if abs(r - cw / ch) > 0.02: failures.append(f"crop {pid}: box ratio {r:.3f} is not {cw/ch:.3f}")
+    pg3.select_option("#cropPreset", "custom"); pg3.fill("#cropW", "40"); pg3.fill("#cropH", "60"); d, im = _crop_out()
+    if im.size != (472, 709): failures.append(f"crop custom 40x60 mm: got {im.size}")
+    pg3.select_option("#cropUnit", "px"); pg3.fill("#cropW", "200"); pg3.fill("#cropH", "100"); d, im = _crop_out()
+    if im.size != (200, 100): failures.append(f"crop custom 200x100 px: got {im.size}")
+    pg3.select_option("#cropPreset", "16:9"); d, im = _crop_out()
+    if abs(im.size[0] / im.size[1] - 16 / 9) > 0.02: failures.append(f"crop 16:9: got {im.size}")
+    pg3.select_option("#cropPreset", "uk"); pg3.fill("#cropMaxKb", "12"); pg3.wait_for_timeout(1200); d, im = _crop_out()
+    if len(d) > 12 * 1024: failures.append(f"crop: {len(d)} bytes is over the 12 KB limit")
+    if [round(v) for v in im.info.get("dpi", (0, 0))] != [300, 300]: failures.append("crop: size-limited JPG lost its 300 DPI tag")
+    print(f"ok  crop tool: presets give exact sizes, ratio locked, {len(d)/1024:.1f} KB under a 12 KB limit")
+    # India passport: 630x810 px exactly, ratio locked, no DPI tag required, print sizes in inches at 300 DPI, landscape swap
+    pg3.fill("#cropMaxKb", ""); pg3.select_option("#cropPreset", "in"); d, im = _crop_out()
+    if im.size != (630, 810): failures.append(f"crop india: got {im.size}, expected (630, 810)")
+    r = pg3.eval_on_selector("#cropBox", "e => { const b = e.getBoundingClientRect(); return b.width / b.height; }")
+    if abs(r - 630 / 810) > 0.02: failures.append(f"crop india: box ratio {r:.3f}")
+    if not pg3.eval_on_selector("#cropSwapGroup", "e => e.hidden"): failures.append("crop india: landscape box shown for a pixel preset")
+    for pid, cw, ch in [("p4x6", 1200, 1800), ("p5x7", 1500, 2100), ("p8x10", 2400, 3000), ("p25x35", 750, 1050), ("p2x3", 600, 900), ("p11x14", 3300, 4200)]:
+        pg3.select_option("#cropPreset", pid); d, im = _crop_out()
+        if im.size != (cw, ch): failures.append(f"crop {pid}: got {im.size}, expected {(cw, ch)}")
+        if [round(v) for v in im.info.get("dpi", (0, 0))] != [300, 300]: failures.append(f"crop {pid}: JPG not tagged 300 DPI")
+        if pg3.eval_on_selector("#cropSwapGroup", "e => e.hidden"): failures.append(f"crop {pid}: landscape box hidden")
+    pg3.select_option("#cropPreset", "p4x6"); pg3.check("#cropSwap"); d, im = _crop_out()
+    if im.size != (1800, 1200): failures.append(f"crop 4x6 landscape: got {im.size}")
+    r = pg3.eval_on_selector("#cropBox", "e => { const b = e.getBoundingClientRect(); return b.width / b.height; }")
+    if abs(r - 1.5) > 0.02: failures.append(f"crop 4x6 landscape: box ratio {r:.3f}")
+    pg3.uncheck("#cropSwap")
+    print("ok  crop tool: India 630x810, print sizes at 300 DPI, landscape swap")
+    pg3.click("#clearBtn")
+    if not pg3.eval_on_selector("#cropPanel", "e => e.hidden"): failures.append("crop: editor still visible after Clear")
+    pg3.close()
+
+    # ---- 11c. India and print-size pages: preset preselected, 250 KB prefilled, output size and limit hold ----
+    for slug, preset, size, kb in [("india-passport-photo", "in", (630, 810), "250"), ("crop-photo-to-print-size", "p4x6", (1200, 1800), "")]:
+        pgx = page.context.new_page(); pgx.set_viewport_size({"width": 1100, "height": 1400})
+        pgx.goto((DIST / f"{slug}.html").as_uri()); pgx.wait_for_selector("#cropPreset")
+        if pgx.eval_on_selector("#cropPreset", "e => e.value") != preset: failures.append(f"{slug}: preset not preselected")
+        if pgx.eval_on_selector("#cropMaxKb", "e => e.value") != kb: failures.append(f"{slug}: KB box is {pgx.eval_on_selector('#cropMaxKb', 'e => e.value')!r}, expected {kb!r}")
+        pgx.set_input_files("#fileInput", [str(A / "photo.png")]); pgx.wait_for_selector(".result-row.done", timeout=20000)
+        pgx.wait_for_timeout(800); pgx.wait_for_function("() => !document.querySelector('.result-row.pending, .result-row.updating')", timeout=20000)
+        d = fetch_blob(pgx, pgx.query_selector("#resultsList .result-row a.btn-primary").get_attribute("href")); im = Image.open(io.BytesIO(d)); im.load()
+        if im.size != size: failures.append(f"{slug}: got {im.size}, expected {size}")
+        if kb and len(d) > int(kb) * 1024: failures.append(f"{slug}: {len(d)} bytes over {kb} KB")
+        print(f"ok  {slug}: {im.size} px, {len(d)/1024:.0f} KB")
+        pgx.close()
+
     # ---- 12. screenshots ----
     for name, w, url in [("home-desktop", 1280, "index.html"), ("tool-desktop", 1280, "png-to-jpg.html"), ("home-mobile", 390, "index.html"), ("tool-mobile", 390, "compress-png.html")]:
         pg = ctx.new_page(); pg.set_viewport_size({"width": w, "height": 900})

@@ -1,6 +1,6 @@
 # ConvertPicto
 
-**48 image tools that run entirely in your browser. No server, no upload, no frameworks.**
+**52 image tools that run entirely in your browser. No server, no upload, no frameworks.**
 
 Live site: **[convertpicto.com](https://convertpicto.com)**
 

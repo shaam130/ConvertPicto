@@ -97,7 +97,7 @@
   function buildCanvas(src, opts) {
     const angle = ((opts.rotate || 0) % 360 + 360) % 360;
     let w = opts.width || src.width, h = opts.height || src.height;
-    const swap = angle === 90 || angle === 270;
+    const swap = !opts.crop && (angle === 90 || angle === 270);
     const canvas = document.createElement('canvas');
     canvas.width = swap ? h : w;
     canvas.height = swap ? w : h;
@@ -105,12 +105,13 @@
     if (opts.background) { ctx.fillStyle = opts.background; ctx.fillRect(0, 0, canvas.width, canvas.height); }
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate(angle * Math.PI / 180);
+    if (!opts.crop) ctx.rotate(angle * Math.PI / 180);
     ctx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1);
     if (opts.grayscale) ctx.filter = 'grayscale(100%)';
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(src.img, -w / 2, -h / 2, w, h);
+    if (opts.crop) ctx.drawImage(src.img, opts.crop.x, opts.crop.y, opts.crop.w, opts.crop.h, -w / 2, -h / 2, w, h);
+    else ctx.drawImage(src.img, -w / 2, -h / 2, w, h);
     ctx.restore();
     return canvas;
   }
@@ -122,6 +123,19 @@
         else reject(new Error("Your browser can't export " + mime.replace('image/', '').toUpperCase() + ' — try the latest Chrome, Firefox, or Edge'));
       }, mime, quality);
     });
+  }
+
+  /* Write a print resolution into a JPEG's JFIF header, so photo apps print it at the intended physical size. */
+  async function setJpegDpi(blob, dpi) {
+    const b = new Uint8Array(await blob.arrayBuffer());
+    if (b[0] !== 0xFF || b[1] !== 0xD8) return blob;
+    const jfif = b[2] === 0xFF && b[3] === 0xE0 && b[6] === 0x4A && b[7] === 0x46 && b[8] === 0x49 && b[9] === 0x46 && b[10] === 0;
+    if (jfif) {
+      b[13] = 1; b[14] = dpi >> 8; b[15] = dpi & 255; b[16] = dpi >> 8; b[17] = dpi & 255;
+      return new Blob([b], { type: 'image/jpeg' });
+    }
+    const app0 = new Uint8Array([0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
+    return new Blob([b.subarray(0, 2), app0, b.subarray(2)], { type: 'image/jpeg' });
   }
 
   /* ---------- noise reduction (edge-preserving bilateral filter) ---------- */
@@ -522,7 +536,48 @@
   if (cfg.mode === 'compress' && cfg.format === 'png') state.quality = 100;
   if (cfg.mode === 'pdf') state.quality = 90;
   if (cfg.mode === 'denoise') state.quality = 90;
+  if (cfg.mode === 'crop') state.quality = cfg.quality || 92;
   state.strength = 'medium';
+  /* Crop tool. Sizes are in millimetres and become pixels at 300 DPI. Only sizes that agreed across sources are listed. */
+  const mmPx = (mm) => Math.round(mm * 300 / 25.4);
+  const ID = (id, label, wmm, hmm, px) => ({ id, label: label + ', ' + wmm + '×' + hmm + ' mm', w: wmm, h: hmm, px: px || [mmPx(wmm), mmPx(hmm)] });
+  const PR = (id, label, win, hin) => ({ id, label, inch: true, w: win, h: hin, px: [Math.round(win * 300), Math.round(hin * 300)] });
+  const CROP_GROUPS = [
+    ['Free', [{ id: 'free', label: 'Free: any shape' }]],
+    ['Common shapes', [
+      { id: '1:1', label: 'Square (1:1)', r: 1 }, { id: '4:3', label: 'Landscape 4:3', r: 4 / 3 }, { id: '3:2', label: 'Landscape 3:2', r: 3 / 2 },
+      { id: '16:9', label: 'Widescreen 16:9', r: 16 / 9 }, { id: '3:4', label: 'Portrait 3:4', r: 3 / 4 }, { id: '4:5', label: 'Portrait 4:5 (Instagram)', r: 4 / 5 },
+      { id: '2:3', label: 'Portrait 2:3', r: 2 / 3 }, { id: '9:16', label: 'Story 9:16', r: 9 / 16 }]],
+    ['Passport and ID photos (300 DPI)', [
+      ID('uk', 'United Kingdom', 35, 45), ID('eu', 'Schengen / EU (most countries)', 35, 45), ID('pk', 'Pakistan', 35, 45),
+      ID('us', 'United States (2×2 in)', 51, 51, [600, 600]), ID('ca', 'Canada', 50, 70), ID('cn', 'China', 33, 48),
+      ID('jp', 'Japan', 35, 45), ID('au', 'Australia', 35, 45), ID('sa', 'Saudi Arabia', 40, 60), ID('kr', 'South Korea', 35, 45)]],
+    ['India passport (pixels)', [{ id: 'in', label: 'India passport upload, 630×810 px (Passport Seva)', px: [630, 810], note: '630×810 pixels, the size Passport Seva asks for', dpi: 0 }]],
+    ['Print sizes (inches, 300 DPI)', [
+      PR('p2x3', '2×3 in', 2, 3), PR('p25x35', 'Wallet 2.5×3.5 in', 2.5, 3.5), PR('p4x6', '4×6 in', 4, 6), PR('p5x7', '5×7 in', 5, 7),
+      PR('p8x10', '8×10 in', 8, 10), PR('p11x14', '11×14 in', 11, 14)]],
+    ['Your own size', [{ id: 'custom', label: 'Custom size…' }]],
+  ];
+  const CROP_ALL = {}; CROP_GROUPS.forEach((g) => g[1].forEach((p) => { CROP_ALL[p.id] = p; }));
+  state.crop = { swap: false, preset: (cfg.cropPreset && CROP_ALL[cfg.cropPreset]) ? cfg.cropPreset : 'free', box: null, src: null, file: null, url: null, cw: '', ch: '', unit: 'mm', maxKb: cfg.cropMaxKb ? String(cfg.cropMaxKb) : '', face: false };
+  /* What the current choice means: a locked shape (ratio) and, for ID and custom sizes, an exact output size in pixels. */
+  function cropSpec() {
+    const c = state.crop, p = CROP_ALL[c.preset] || CROP_ALL.free;
+    if (c.preset === 'custom') {
+      const w = Number(c.cw), h = Number(c.ch);
+      if (!(w > 0 && h > 0)) return { ratio: null, out: null, note: '' };
+      const out = c.unit === 'mm' ? [mmPx(w), mmPx(h)] : [Math.round(w), Math.round(h)];
+      return { ratio: out[0] / out[1], out, note: c.unit === 'mm' ? w + '×' + h + ' mm at 300 DPI' : '', dpi: c.unit === 'mm' ? 300 : 0 };
+    }
+    if (p.inch) {
+      const o = c.swap ? [p.px[1], p.px[0]] : p.px, a = c.swap ? [p.h, p.w] : [p.w, p.h];
+      return { ratio: o[0] / o[1], out: o, note: a[0] + '×' + a[1] + ' in at 300 DPI', dpi: 300 };
+    }
+    if (p.px && p.note) return { ratio: p.px[0] / p.px[1], out: p.px, note: p.note, dpi: p.dpi || 0 };
+    if (p.px) return { ratio: p.px[0] / p.px[1], out: p.px, note: p.w + '×' + p.h + ' mm at 300 DPI', dpi: 300 };
+    if (p.r) return { ratio: p.r, out: null, note: '' };
+    return { ratio: null, out: null, note: '' };
+  }
   state.pages = [];          // 'combine images into one PDF': the pages, in the order they will appear
   state.targetKb = cfg.targetKb || 0;   // 'compress to N KB' pages: quality and size are searched automatically
 
@@ -549,6 +604,13 @@
     return out;
   }
 
+  // Keep the dropzone headline and the preset chips in step with the Target size field.
+  function syncTarget() {
+    if (cfg.mode !== 'compress' || !state.targetKb) return;
+    const title = root.querySelector('.dz-title');
+    if (title && /^Drop an image to get it under/.test(cfg.dropTitle || '')) title.textContent = 'Drop an image to get it under ' + state.targetKb + ' KB';
+    root.querySelectorAll('.chips-inline .chip').forEach((c) => c.classList.toggle('active', Number(c.getAttribute('data-kb')) === Number(state.targetKb)));
+  }
   function render() {
     root.innerHTML = '';
     root.appendChild(el('div', { class: 'dropzone', id: 'dropZone', tabindex: '0', role: 'button', 'aria-label': 'Upload images' }, [
@@ -559,10 +621,32 @@
     ]));
 
     if (cfg.reorder) root.appendChild(el('div', { class: 'pages-panel', id: 'pagesPanel', hidden: '' }));
+    if (cfg.mode === 'crop') root.appendChild(el('div', { class: 'crop-panel', id: 'cropPanel', hidden: '' }));
 
     const controls = el('div', { class: 'controls' });
     const mode = cfg.mode;
-    const showFormatPicker = mode === 'convert' || mode === 'resize' || mode === 'rotate' || mode === 'flip' || mode === 'grayscale' || mode === 'denoise';
+    const showFormatPicker = mode === 'convert' || mode === 'resize' || mode === 'rotate' || mode === 'flip' || mode === 'grayscale' || mode === 'denoise' || mode === 'crop';
+
+    if (mode === 'crop') {
+      const c = state.crop;
+      const sel = el('select', { class: 'select', id: 'cropPreset', 'aria-label': 'Crop shape or ID photo size', onchange: (e) => { c.preset = e.target.value; cropControlsChanged(true); } });
+      CROP_GROUPS.forEach(([g, items]) => { const og = el('optgroup', { label: g }); items.forEach((it) => { const o = el('option', { value: it.id, text: it.label }); if (c.preset === it.id) o.selected = true; og.appendChild(o); }); sel.appendChild(og); });
+      controls.appendChild(el('div', { class: 'control-group' }, [el('label', { text: 'Crop to', for: 'cropPreset' }), sel, el('span', { class: 'hint', text: 'Pick a shape or an ID photo size, then drag the box over your picture.' })]));
+      const cw = el('input', { type: 'number', min: '1', class: 'num', id: 'cropW', 'aria-label': 'Custom width', value: c.cw, oninput: (e) => { c.cw = e.target.value; cropControlsChanged(false); } });
+      const ch = el('input', { type: 'number', min: '1', class: 'num', id: 'cropH', 'aria-label': 'Custom height', value: c.ch, oninput: (e) => { c.ch = e.target.value; cropControlsChanged(false); } });
+      const un = el('select', { class: 'select', id: 'cropUnit', 'aria-label': 'Unit', onchange: (e) => { c.unit = e.target.value; cropControlsChanged(false); } });
+      [['mm', 'mm (at 300 DPI)'], ['px', 'pixels']].forEach(([v, t]) => { const o = el('option', { value: v, text: t }); if (c.unit === v) o.selected = true; un.appendChild(o); });
+      const custom = el('div', { class: 'control-group', id: 'cropCustom' }, [el('label', { text: 'Size' }), cw, el('span', { class: 'x', text: '×' }), ch, un]);
+      custom.hidden = c.preset !== 'custom';
+      controls.appendChild(custom);
+      const swapChk = el('input', { type: 'checkbox', id: 'cropSwap', onchange: (e) => { c.swap = e.target.checked; cropControlsChanged(false); } });
+      swapChk.checked = !!c.swap;
+      const swapGroup = el('div', { class: 'control-group', id: 'cropSwapGroup' }, [el('label', { class: 'check', for: 'cropSwap' }, [swapChk, ' Landscape (turn the print sideways)'])]);
+      swapGroup.hidden = !(CROP_ALL[c.preset] && CROP_ALL[c.preset].inch);
+      controls.appendChild(swapGroup);
+      const kb = el('input', { type: 'number', min: '1', max: '20000', class: 'num', id: 'cropMaxKb', placeholder: 'optional', 'aria-label': 'Largest file size in KB', value: c.maxKb, oninput: (e) => { c.maxKb = e.target.value; scheduleReprocess(400); } });
+      controls.appendChild(el('div', { class: 'control-group' }, [el('label', { text: 'Keep under', for: 'cropMaxKb' }), kb, el('span', { class: 'unit', text: 'KB' }), el('span', { class: 'hint', text: 'For upload forms with a size limit. JPG only. Leave empty for no limit.' })]));
+    }
 
     if (mode === 'denoise') {
       const sg = el('div', { class: 'format-picker', role: 'group', 'aria-label': 'Noise reduction strength' });
@@ -572,11 +656,11 @@
 
     if (showFormatPicker) {
       const picker = el('div', { class: 'format-picker', role: 'group', 'aria-label': 'Output format' });
-      OUTPUT_ORDER.filter((k) => mode !== 'denoise' || ['png', 'jpg', 'webp'].includes(k)).forEach((k) => picker.appendChild(el('button', {
+      OUTPUT_ORDER.filter((k) => (mode !== 'denoise' && mode !== 'crop') || ['png', 'jpg', 'webp'].includes(k)).forEach((k) => picker.appendChild(el('button', {
         type: 'button', class: 'format-btn' + (state.to === k ? ' active' : ''), 'data-format': k, text: FORMATS[k].label,
         onclick: () => { state.to = k; render(); scheduleReprocess(0); },
       })));
-      controls.appendChild(el('div', { class: 'control-group' }, [el('label', { text: mode === 'denoise' ? 'Save as' : 'Convert to' }), picker]));
+      controls.appendChild(el('div', { class: 'control-group' }, [el('label', { text: mode === 'denoise' || mode === 'crop' ? 'Save as' : 'Convert to' }), picker]));
     }
 
     if (mode === 'resize') {
@@ -632,9 +716,10 @@
       controls.appendChild(el('div', { class: 'control-group' }, [el('label', { text: 'Palette' }), colors, el('span', { id: 'colorsValue', class: 'val', text: state.colors + ' colors' })]));
       controls.appendChild(el('div', { class: 'control-group' }, [el('label', { class: 'check', for: 'dither' }, [dither, ' Dithering (smoother gradients)'])]));
     } else if (mode === 'compress' && state.targetKb) {
-      const t = el('input', { type: 'number', min: '1', max: '20000', value: state.targetKb, id: 'targetKb', class: 'num', 'aria-label': 'Target size in KB', oninput: (e) => { state.targetKb = Math.max(1, Number(e.target.value) || 0) || state.targetKb; scheduleReprocess(450); } });
+      const t = el('input', { type: 'number', min: '1', max: '20000', value: state.targetKb, id: 'targetKb', class: 'num', 'aria-label': 'Target size in KB', oninput: (e) => { state.targetKb = Math.max(1, Number(e.target.value) || 0) || state.targetKb; syncTarget(); scheduleReprocess(450); } });
       const presets = el('div', { class: 'chips-inline' });
-      [20, 50, 100, 200, 500].forEach((n) => presets.appendChild(el('button', { type: 'button', class: 'chip', text: n + ' KB', onclick: () => { state.targetKb = n; t.value = n; scheduleReprocess(0); } })));
+      [20, 50, 100, 200, 500].forEach((n) => presets.appendChild(el('button', { type: 'button', class: 'chip', 'data-kb': String(n), text: n + ' KB', onclick: () => { state.targetKb = n; t.value = n; syncTarget(); scheduleReprocess(0); } })));
+      queueMicrotask(syncTarget);
       controls.appendChild(el('div', { class: 'control-group' }, [el('label', { text: 'Target size' }), t, el('span', { class: 'unit', text: 'KB or less' }), presets]));
     } else if (effectiveTarget && FORMATS[effectiveTarget] && FORMATS[effectiveTarget].lossy) {
       const q = el('input', { type: 'range', min: '10', max: '100', value: state.quality, oninput: (e) => { state.quality = Number(e.target.value); $('#qualityValue').textContent = state.quality + '%'; scheduleReprocess(); } });
@@ -675,6 +760,7 @@
     wireDropzone();
     if (state.results.length) state.results.forEach((r) => $('#resultsList').appendChild(r.row));
     renderPages();
+    if (mode === 'crop') mountCrop();
     refreshHead();
   }
 
@@ -712,7 +798,7 @@
     if (r.srcs) r.srcs.forEach((s) => s.url && URL.revokeObjectURL(s.url));
   }
   function removeResult(r) {
-    if (cfg.reorder) { clearResults(); return; }
+    if (cfg.reorder || cfg.mode === 'crop') { clearResults(); return; }
     releaseResult(r);
     state.results = state.results.filter((x) => x !== r);
     r.row.remove();
@@ -722,6 +808,7 @@
     state.results.forEach(releaseResult);
     state.results = [];
     if (cfg.reorder) { state.pages = []; renderPages(); }
+    if (cfg.mode === 'crop') { state.crop.src = null; state.crop.box = null; mountCrop(); }
     $('#resultsList').innerHTML = '';
     refreshHead();
   }
@@ -812,6 +899,12 @@
       else if (!w && !h) { w = src.width; h = src.height; }
       o.width = w; o.height = h;
     }
+    if (cfg.mode === 'crop' && state.crop.box) {
+      const b = state.crop.box, sp = cropSpec();
+      const x = Math.max(0, Math.min(src.width - 1, Math.round(b.x))), y = Math.max(0, Math.min(src.height - 1, Math.round(b.y)));
+      o.crop = { x, y, w: Math.max(1, Math.min(src.width - x, Math.round(b.w))), h: Math.max(1, Math.min(src.height - y, Math.round(b.h))) };
+      o.width = sp.out ? sp.out[0] : o.crop.w; o.height = sp.out ? sp.out[1] : o.crop.h;
+    }
     return o;
   }
 
@@ -827,6 +920,12 @@
       blob = await encodeIco(src, sizes);
       meta = sizes.map((s) => s + 'px').join(', ');
     } else {
+      if (mode === 'crop' && target === 'jpg' && Number(state.crop.maxKb) > 0) {
+        const kbLimit = Number(state.crop.maxKb), res = await encodeToTarget(src, opts, kbLimit * 1024);
+        meta = cropMeta(res.canvas) + ' · quality ' + res.quality + '%' + (res.met ? (res.scaled ? ' · scaled down to fit ' + kbLimit + ' KB' : '') : ' · could not reach ' + kbLimit + ' KB, this is the smallest it can go');
+        const sp1 = cropSpec();
+        return { blob: sp1.dpi ? await setJpegDpi(res.blob, sp1.dpi) : res.blob, name: baseName(file.name) + '-cropped.jpg', meta };
+      }
       if (mode === 'compress' && state.targetKb && target === 'jpg') {
         const limit = state.targetKb * 1024;
         if (file.size <= limit && /jpe?g/i.test(file.type || file.name)) {
@@ -837,7 +936,7 @@
         return { blob: res.blob, name: baseName(file.name) + '.jpg', meta };
       }
       const canvas = buildCanvas(src, opts);
-      meta = canvas.width + '×' + canvas.height;
+      meta = mode === 'crop' ? cropMeta(canvas) : canvas.width + '×' + canvas.height;
       if (mode === 'denoise') {
         const token = (file.__dn = (file.__dn || 0) + 1);
         const ctx = canvas.getContext('2d');
@@ -849,8 +948,122 @@
       else if (target === 'bmp') blob = encodeBmp(canvas);
       else if (target === 'webp') blob = await encodeWebp(canvas, state.quality / 100);
       else blob = await encodeNative(canvas, fmt.mime, fmt.lossy ? state.quality / 100 : undefined);
+      if (mode === 'crop' && target === 'jpg' && cropSpec().dpi) blob = await setJpegDpi(blob, cropSpec().dpi);
     }
-    return { blob, name: baseName(file.name) + '.' + fmt.ext, meta };
+    return { blob, name: baseName(file.name) + (mode === 'crop' ? '-cropped' : '') + '.' + fmt.ext, meta };
+  }
+
+  /* ---------- crop: preset shapes and ID photo sizes, drag to place ---------- */
+  function cropMeta(canvas) { const sp = cropSpec(); return canvas.width + '×' + canvas.height + ' px' + (sp.note ? ' · ' + sp.note : ''); }
+  function fitBox(src) {
+    const W = src.width, H = src.height, ratio = cropSpec().ratio;
+    let w = W * 0.9, h = H * 0.9;
+    if (ratio) { if (w / h > ratio) w = h * ratio; else h = w / ratio; }
+    return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  }
+  function cropScale() { const img = $('.crop-img'); return img && state.crop.src && img.clientWidth ? img.clientWidth / state.crop.src.width : 1; }
+  function positionCrop() {
+    const c = state.crop, box = $('#cropBox');
+    if (!box || !c.box || !c.src) return;
+    const k = cropScale(), sp = cropSpec();
+    box.style.left = (c.box.x * k) + 'px'; box.style.top = (c.box.y * k) + 'px';
+    box.style.width = (c.box.w * k) + 'px'; box.style.height = (c.box.h * k) + 'px';
+    const face = $('#cropFace'); if (face) face.hidden = !c.face;
+    const info = $('#cropInfo');
+    if (info) info.textContent = Math.round(c.box.w) + '×' + Math.round(c.box.h) + ' px selected' + (sp.out ? ' → saved as ' + sp.out[0] + '×' + sp.out[1] + ' px' + (sp.note ? ' (' + sp.note + ')' : '') : '');
+  }
+  function refitCrop() {
+    const c = state.crop;
+    if (!c.src) return;
+    c.box = fitBox(c.src);
+    positionCrop();
+    scheduleReprocess(0);
+  }
+  // The dropdown or the custom-size fields changed: lock the new shape and redraw the box.
+  function cropControlsChanged(fromSelect) {
+    const custom = $('#cropCustom'); if (custom) custom.hidden = state.crop.preset !== 'custom';
+    const sg = $('#cropSwapGroup'); if (sg) sg.hidden = !(CROP_ALL[state.crop.preset] && CROP_ALL[state.crop.preset].inch);
+    if (state.crop.preset === 'custom' && !cropSpec().ratio) { positionCrop(); return; }
+    refitCrop();
+  }
+  function mountCrop() {
+    const panel = $('#cropPanel'), c = state.crop;
+    if (!panel) return;
+    if (!c.src) { panel.hidden = true; return; }
+    panel.hidden = false; panel.innerHTML = '';
+    const img = el('img', { class: 'crop-img', src: c.url, alt: 'Your image. Drag the box to choose what to keep.', draggable: 'false' });
+    const box = el('div', { class: 'crop-box', id: 'cropBox', tabindex: '0', role: 'group', 'aria-label': 'Crop area. Drag to move it, drag a corner to resize, or use the arrow keys to nudge.' });
+    ['nw', 'ne', 'sw', 'se'].forEach((h) => box.appendChild(el('span', { class: 'crop-h crop-h-' + h, 'data-h': h })));
+    box.appendChild(el('div', { class: 'crop-face', id: 'cropFace', hidden: '' }));
+    panel.appendChild(el('div', { class: 'crop-stage' }, [el('div', { class: 'crop-wrap', id: 'cropWrap' }, [img, box])]));
+    const face = el('input', { type: 'checkbox', id: 'cropFaceChk', onchange: (e) => { c.face = e.target.checked; positionCrop(); } });
+    face.checked = !!c.face;
+    panel.appendChild(el('div', { class: 'crop-bar' }, [
+      el('span', { class: 'crop-info', id: 'cropInfo' }),
+      el('label', { class: 'check', for: 'cropFaceChk' }, [face, ' Show face guide']),
+      el('button', { type: 'button', class: 'chip', id: 'cropReset', text: 'Reset crop', onclick: refitCrop }),
+    ]));
+    img.addEventListener('load', positionCrop);
+    if (img.complete) positionCrop();
+
+    let drag = null;
+    box.addEventListener('pointerdown', (e) => {
+      const h = e.target.getAttribute ? e.target.getAttribute('data-h') : null;
+      drag = { mode: h || 'move', sx: e.clientX, sy: e.clientY, b: Object.assign({}, c.box), k: cropScale() };
+      try { box.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const W = c.src.width, H = c.src.height, b = drag.b, dx = (e.clientX - drag.sx) / drag.k, dy = (e.clientY - drag.sy) / drag.k;
+      if (drag.mode === 'move') {
+        c.box = { x: Math.max(0, Math.min(W - b.w, b.x + dx)), y: Math.max(0, Math.min(H - b.h, b.y + dy)), w: b.w, h: b.h };
+      } else {
+        const sx = drag.mode.includes('e') ? 1 : -1, sy = drag.mode.includes('s') ? 1 : -1;
+        const ax = sx > 0 ? b.x : b.x + b.w, ay = sy > 0 ? b.y : b.y + b.h;       // the corner that stays put
+        const px = (sx > 0 ? b.x + b.w : b.x) + dx, py = (sy > 0 ? b.y + b.h : b.y) + dy;
+        const ddx = (px - ax) * sx, ddy = (py - ay) * sy;
+        const roomX = sx > 0 ? W - ax : ax, roomY = sy > 0 ? H - ay : ay, MIN = Math.max(16, Math.min(W, H) * 0.03);
+        const ratio = cropSpec().ratio;
+        let nw, nh;
+        if (ratio) {
+          nw = Math.max(ddx, ddy * ratio);
+          nw = Math.max(Math.min(MIN * ratio, roomX, roomY * ratio), Math.min(nw, roomX, roomY * ratio));
+          nh = nw / ratio;
+        } else {
+          nw = Math.max(Math.min(MIN, roomX), Math.min(ddx, roomX)); nh = Math.max(Math.min(MIN, roomY), Math.min(ddy, roomY));
+        }
+        c.box = { x: sx > 0 ? ax : ax - nw, y: sy > 0 ? ay : ay - nh, w: nw, h: nh };
+      }
+      positionCrop();
+      scheduleReprocess(160);
+    });
+    const end = () => { if (drag) { drag = null; scheduleReprocess(0); } };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.addEventListener('keydown', (e) => {
+      const step = (e.shiftKey ? 0.05 : 0.01), W = c.src.width, H = c.src.height;
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      c.box.x = Math.max(0, Math.min(W - c.box.w, c.box.x + d[0] * step * W));
+      c.box.y = Math.max(0, Math.min(H - c.box.h, c.box.y + d[1] * step * H));
+      positionCrop(); scheduleReprocess(200);
+    });
+  }
+  window.addEventListener('resize', () => positionCrop());
+  async function loadCropFile(file) {
+    clearResults();
+    const r = { row: makeRow(file.name), inSize: file.size, file: file, files: [file] };
+    state.results.push(r); $('#resultsList').prepend(r.row); refreshHead();
+    try {
+      const src = await loadImage(file), c = state.crop;
+      if (c.url) URL.revokeObjectURL(c.url);
+      c.url = URL.createObjectURL(file); c.src = src; c.file = file;
+      c.box = fitBox(src);
+      r.src = src;
+      mountCrop();
+      await processResult(r);
+    } catch (err) { failRow(r.row, err); refreshHead(); }
   }
 
   /* ---------- combine images into one PDF: an ordered page list ---------- */
@@ -931,6 +1144,8 @@
     refreshHead();
 
     if (cfg.mode === 'base64') { for (const f of files) await doBase64(f); return; }
+
+    if (cfg.mode === 'crop') { await loadCropFile(files[0]); return; }
 
     if (cfg.reorder) { await addPages(files); return; }
 

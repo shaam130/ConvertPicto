@@ -47,6 +47,7 @@ SITE = {
         "website": "https://ihtishamkhalil.com/",
         "github": "https://github.com/shaam130",
         "linkedin": "https://www.linkedin.com/in/ihtisham-khalil-387481212/",
+        "devto": "https://dev.to/ihtisham130",
         "short_bio": "Independent web developer who designs, builds and maintains ConvertPicto, and tests every claim in these guides on the real tools.",
     },
 
@@ -75,7 +76,7 @@ ADS = {
     # APPLICATION PHASE: set client to your real "ca-pub-..." ID and verify=True. That puts the
     # AdSense site-verification script in every page <head> and generates /ads.txt, but still
     # renders NO ad units (enabled stays False). Flip enabled=True only after approval.
-    "verify": False,
+    "verify": True,
     "client": "ca-pub-XXXXXXXXXXXXXXXX",
     "slots": {"top": "1111111111", "mid": "2222222222", "side": "3333333333", "bottom": "4444444444"},
 }
@@ -278,10 +279,10 @@ for kb_ in TARGETS:
     target_tool(kb_)
 
 add("resize-image", category="edit",
-    h1="Resize Image Online", howto="How to resize an image", page_title=f"Resize Image Online — Free, Fast, No Upload | {SITE['name']}",
-    meta="Resize images online for free by exact pixel size or percentage. Keeps aspect ratio, batch supported, runs entirely in your browser.",
+    h1="Resize and Shrink Images Online", howto="How to resize an image", page_title=f"Shrink and Resize Images Online Free, No Upload | {SITE['name']}",
+    meta="Shrink or resize images online for free: set exact pixels or a percentage, keep the aspect ratio, and resize in batches. Runs in your browser, no upload.",
     card="Resize Image", card_desc="Scale to exact pixels or percent",
-    lead="Set a width, a height, or a percentage and get a resized copy in any format. Leave one dimension blank and it's calculated for you.",
+    lead="Shrink a photo or resize it to an exact size. Set a width, a height or a percentage and get a resized copy as PNG, JPG or WebP. Leave one dimension blank and it is calculated for you. Nothing is uploaded.",
     config={"mode": "resize", "to": "png", "dropTitle": "Drop images here or click to upload", "dropSub": "Set the size below first, then drop your files"},
     why=[("Exact or proportional", "Enter just a width to keep the aspect ratio, both to fit inside a box, or untick 'Keep aspect ratio' to force exact dimensions. Leaving the height blank is the safest option — the correct height is worked out for you, so nothing is ever squashed or stretched."),
          ("Quality resampling", "Images are downscaled with high-quality interpolation, so shrinking a photo stays sharp rather than jagged. Browsers do this in a single step, which is why a 4000&nbsp;px photo reduced to 800&nbsp;px still looks clean rather than pixelated."),
@@ -308,6 +309,81 @@ add("rotate-image", category="edit",
     faq=[("Can I rotate by an arbitrary angle like 15°?", "Not with this tool — it's built for the right-angle fixes that cover 99% of cases. Arbitrary angles need cropping decisions that are better made in an image editor."),
          ("Does it keep EXIF data?", "No — output files are clean re-encodes without metadata, which is usually what you want for privacy when sharing photos.")],
     keywords=["rotate image", "rotate photo online", "rotate jpg"])
+
+add("crop-image", category="edit",
+    h1="Crop Image Online (Free, No Upload)", howto="How to crop an image",
+    page_title=f"Crop Image Online Free: Square, 4:3, 16:9 or Any Size | {SITE['name']}",
+    meta="Crop a photo online for free. Drag the box, or pick a shape such as 1:1, 4:3, 16:9 or an ID photo size. No upload, runs in your browser. Save as JPG, PNG or WebP.",
+    card="Crop Image", card_desc="Crop to any shape or ID photo size",
+    lead="Drop a photo, choose a shape, and drag the box over the part you want to keep. Pick a ratio such as 1:1 or 16:9, an ID photo size, or type your own size. Nothing is uploaded.",
+    config={"mode": "crop", "to": "jpg", "quality": 92, "dropTitle": "Drop a photo to crop", "dropSub": "Then drag the box to choose what to keep"},
+    why=[("Pick a shape, then drag", "The dropdown locks the crop box to a shape, such as a square for a profile picture or 16:9 for a video thumbnail. You then drag the box to frame the subject and pull a corner to make it larger or smaller. Choose Free if you want any shape."),
+         ("Exact sizes for ID photos", "The passport and ID presets lock the shape and also save the file at the exact pixel size for that photo, worked out at 300 DPI. A 35×45 mm photo is saved as 413×531 pixels."),
+         ("Crop and shrink in one step", "Many upload forms want a photo of a set shape and under a set size. Type a limit in the Keep under box and the file is cropped and then squeezed under that many KB, so you do not need a second tool."),
+         ("Nothing is uploaded", "The crop happens on your own device. Photos of people and documents never leave your browser.")],
+    steps=[("Choose a shape", "open the Crop to list and pick a ratio, an ID photo size, or Custom."), ("Drop your photo", "then drag the box to move it and drag a corner to resize it. The arrow keys nudge it too."), ("Download", "pick JPG, PNG or WebP, optionally set a size limit, and save the result.")],
+    faq=[("Does cropping lower the quality?", "Cropping itself removes pixels outside the box and does not blur the rest. The saved file is a fresh JPG, PNG or WebP, so JPG and WebP are re-encoded at the quality you choose (92% by default). Choose PNG to keep every pixel exactly."),
+         ("Can I rotate the photo first?", "Not inside this tool. Use the <a href='rotate-image.html'>Rotate Image tool</a>, save the result, and drop that into the cropper."),
+         ("What does the face guide do?", "It draws a dashed oval inside the box as a rough guide for centring a head. It is not an official template, so check the rules of the place you are applying to. Our <a href='blog/passport-photo-size-guide.html'>passport photo size guide</a> lists the official head-size rules for the US, UK and Canada."),
+         ("Can I crop several photos at once?", "One photo at a time, because each needs its own box. Dropping a new photo replaces the current one.")],
+    keywords=["crop image online", "crop photo", "crop image to 16:9", "crop image to square", "photo cropper"])
+
+add("passport-photo-maker", category="edit",
+    h1="Passport Size Photo Maker Online (Crop to 35×45 mm and More)", howto="How to make a passport size photo",
+    page_title=f"Passport Size Photo Maker: Crop to 35x45 mm, 2x2 in & More | {SITE['name']}",
+    meta="Crop your photo to passport or ID size online for free. Presets for UK, EU, USA, Canada, Pakistan, China, Japan, Australia and more, saved at 300 DPI. No upload.",
+    card="Passport Photo Maker", card_desc="Crop to 35×45 mm, 2×2 in and more",
+    lead="Pick your country, drop a front-facing photo, and drag the box over your face. The photo is cropped to the right shape and saved at the right pixel size for 300 DPI. Nothing is uploaded.",
+    config={"mode": "crop", "to": "jpg", "quality": 92, "cropPreset": "uk", "dropTitle": "Drop your photo here", "dropSub": "Pick the country first, then drag the box over your face"},
+    why=[("Country presets", "The list covers the most common sizes: 35×45 mm (UK, Schengen and most EU countries, Pakistan, Japan, Australia, South Korea), 51×51 mm or 2×2 in (USA), 50×70 mm (Canada), 33×48 mm (China) and 40×60 mm (Saudi Arabia). Choose Custom for any other size."),
+         ("Saved at the right pixel size", "Online forms ask for pixels, printers ask for millimetres. The tool works at 300 DPI, so a 35×45 mm photo is saved as 413×531 pixels, and the US 2×2 in photo as 600×600. JPG files are also tagged as 300 DPI, so most photo apps print them at the right physical size."),
+         ("Under the form's size limit", "Type a limit such as 100 in the Keep under box and the JPG is compressed to fit it. If it must be shrunk to fit, the result tells you."),
+         ("Your photo stays on your device", "Passport photos are sensitive. Here the crop runs in your browser, with no upload and no account. Here is <a href='blog/are-online-image-converters-safe.html'>why that matters for online image tools</a>.")],
+    steps=[("Pick the size", "choose your country, or Custom for a size that is not listed."), ("Drop your photo", "use a sharp, front-facing photo, then drag the box so your face sits in the middle. Turn on the face guide if it helps."), ("Download", "set a size limit if the form has one, then save the JPG.")],
+    faq=[("Will my photo be accepted?", "This tool only crops and resizes. It does not check the background colour, lighting, head size, glasses or expression, and it does not change the background. Each country has its own rules and they change, so check the official guidance for the place you are applying to before you submit or print."),
+         ("Why did you not list the UAE or Nigeria?", "The sources we checked disagreed on their sizes, and a wrong preset is worse than none. Use Custom with the size from the official application page. India is listed, under its own digital upload size of 630×810 pixels. See the <a href='/india-passport-photo'>Indian passport photo tool</a>."),
+         ("What is 300 DPI?", "Dots per inch. 300 is the usual print resolution. To print a 35×45 mm photo you need 413×531 pixels, which is what the preset saves."),
+         ("How do I print it at the right size?", "Print at actual size or 100%, not 'fit to page'. The JPG is tagged as 300 DPI, so most photo apps print it at the size you chose. Measure one copy with a ruler before printing more, or ask a print shop to print the file at 35×45 mm. Our <a href='blog/passport-photo-size-guide.html'>passport photo size guide</a> has sizes, head-size rules and printing tips for each country."),
+         ("Does it work on my phone?", "Yes. Drag the box with your finger and pull a corner to resize it.")],
+    keywords=["passport size photo maker", "passport photo online", "crop passport photo", "35x45 mm photo", "2x2 inch photo"])
+
+add("india-passport-photo", category="edit",
+    h1="Indian Passport Photo Maker: Crop to 630×810 Pixels", howto="How to make an Indian passport photo",
+    page_title=f"Indian Passport Photo Maker: 630x810 Pixels, Under 250 KB | {SITE['name']}",
+    meta="Crop your photo to 630x810 pixels for the Indian Passport Seva 2.0 upload, saved as a JPG under 250 KB. Free, runs in your browser, no upload, no account.",
+    card="India Passport Photo", card_desc="Crop to 630×810 px, under 250 KB",
+    lead="Drop a front-facing photo and drag the box over your face. The tool crops it to the 630×810 pixel size that Indian passport notices ask for and saves a JPG under 250 KB. Your photo never leaves your device.",
+    config={"mode": "crop", "to": "jpg", "quality": 92, "cropPreset": "in", "cropMaxKb": 250, "dropTitle": "Drop your photo here", "dropSub": "Then drag the box so your face fills most of it"},
+    why=[("The size the notices ask for", "Indian embassy and High Commission notices for Global Passport Seva 2.0 give 630×810 pixels, in colour, with a white background and the face filling 80 to 85% of the picture. The box here is locked to that shape, so what you crop is what you get."),
+         ("Under the file size limit", "The Bern and Kuwait notices state a maximum of 250 KB. The Keep under box is already set to 250 and the JPG is compressed to fit. Change it if your upload page shows another limit."),
+         ("A rough face guide", "Switch on the face guide to see a dashed oval where the head should sit. It is only a rough aid, not the official measurement. The notices ask for the face to fill 80 to 85% of the picture, so the head should be large in the frame, with the chin and the top of the hair close to the edges."),
+         ("Private by design", "Passport photos are sensitive. The crop runs in your browser, with no upload and no account. Here is <a href='/blog/how-to-check-an-image-converter-does-not-upload'>how to check that for yourself</a>.")],
+    steps=[("Drop your photo", "use a sharp, evenly lit photo taken straight on, in front of a plain white wall."), ("Drag the box", "make the face fill most of the frame, with the chin and the top of the hair near the edges."), ("Download", "save the 630×810 JPG and upload it on the Passport Seva portal.")],
+    faq=[("Does this tool change my background to white?", "No. It crops and resizes only. If your wall is not white, retake the photo in front of a white wall or sheet, or ask a studio. Some missions say the photo should be unaltered by computer software, so read the notice for your own mission."),
+         ("Is 630×810 pixels the same as 35×45 mm?", "The shape is the same (7:9), but the pixel size is not. 35×45 mm at 300 DPI is 413×531 pixels. The Passport Seva upload notices we read give pixels, so this tool saves exactly 630×810."),
+         ("What about the 2×2 inch size I saw online?", "That comes from older embassy PDFs and from reports about printed photos. A 2×2 inch photo is square, and the current upload is not. Our <a href='/blog/indian-passport-photo-size'>Indian passport photo size guide</a> explains which numbers come from which source."),
+         ("Will my photo be accepted?", "This tool does not check the background, lighting, expression, glasses or head size, and the portal makes the final decision. Check the notice from your own Indian mission or the Passport Seva portal before you submit."),
+         ("Can I do this on my phone?", "Yes. Drag the box with your finger and pull a corner to resize it.")],
+    keywords=["indian passport photo size", "indian passport photo 630x810", "passport seva photo", "india passport photo maker", "ICAO photo india"])
+
+add("crop-photo-to-print-size", category="edit",
+    h1="Crop a Photo to a Print Size (4×6, 5×7, 8×10, Wallet)", howto="How to crop a photo to a print size",
+    page_title=f"Crop Photo to 4x6, 5x7, 8x10 or Wallet Size Online | {SITE['name']}",
+    meta="Crop a photo to 4x6, 5x7, 8x10, 11x14, 2x3 or wallet size online for free. Saved at 300 DPI at the exact pixel size. See the crop first. No upload.",
+    card="Crop to Print Size", card_desc="4×6, 5×7, 8×10, wallet at 300 DPI",
+    lead="Choose the print size, drop your photo and drag the box over the part you want to keep. The photo is saved at the exact pixel size for 300 DPI, so the shop does not crop it for you. Nothing is uploaded.",
+    config={"mode": "crop", "to": "jpg", "quality": 92, "cropPreset": "p4x6", "dropTitle": "Drop your photo here", "dropSub": "Pick the print size first, then drag the box"},
+    why=[("You decide what is cropped", "A phone photo is 4:3 and a 4×6 print is 3:2, so a shop will cut off part of the picture on its own. Here you see the box and place it yourself, so heads and hands are not cut off by accident."),
+         ("The exact pixel size", "Each size is saved at 300 DPI: 1200×1800 for 4×6, 1500×2100 for 5×7, 2400×3000 for 8×10, 3300×4200 for 11×14, and 750×1050 for a 2.5×3.5 inch wallet photo. The JPG is also tagged as 300 DPI."),
+         ("Portrait or landscape", "Tick the landscape box to turn the print sideways. The box changes shape and the pixel size flips to match."),
+         ("Your photo stays on your device", "The crop runs in your browser. There is no upload and no account, so family photos stay private.")],
+    steps=[("Pick the size", "choose the print size the shop or frame needs, and tick landscape if your photo is wide."), ("Drag the box", "move and resize it over the part of the photo you want to keep."), ("Download", "save the JPG and order or print it at 100%, not fit to page.")],
+    faq=[("What size is a wallet photo?", "It depends on the shop. 2×3 inches and 2.5×3.5 inches are the most common, and some shops sell 2¼×3¼ or a 1.75×2.5 inch mini wallet. The preset here is 2.5×3.5. For another size use Custom. Our <a href='/blog/photo-print-sizes-inches-cm-pixels'>photo print sizes guide</a> lists what each shop reports."),
+         ("How many pixels do I need for a 4×6 print?", "1200×1800 pixels for a sharp print at 300 DPI. That is only 2.2 megapixels, so almost every modern phone photo is enough."),
+         ("Why does the box look different from my photo's shape?", "Because the print has a different shape. A 4:3 phone photo is cropped about 11% to become a 4×6, and a 3:2 camera photo loses about 17% to become an 8×10. The guide has the full table."),
+         ("What if the shop needs a different size?", "Choose Custom, pick inches or pixels, and type the size from the shop's order page."),
+         ("Should I print at actual size?", "Yes. Choose 100% or actual size, not fit to page, so the shop or printer does not resize and re-crop the image.")],
+    keywords=["crop photo to 4x6", "crop photo to 5x7", "crop image to 8x10", "wallet size photo", "photo print size cropper"])
 
 add("flip-image", category="edit",
     h1="Flip Image Online", howto="How to flip an image", page_title=f"Flip Image Online — Mirror Horizontally | {SITE['name']}",
@@ -387,8 +463,8 @@ add("image-to-pdf", category="pdf",
 
 add("combine-images-to-pdf", category="pdf",
     h1="Combine Images into One PDF (Merge, Reorder, Free)", howto="How to combine images into one PDF",
-    page_title=f"Combine Images Into One PDF: Merge and Reorder, Free | {SITE['name']}",
-    meta="Combine or merge multiple images (JPG, PNG, WebP and more) into a single PDF online for free. Put the pages in the order you want. No upload, no sign-up.",
+    page_title=f"Combine Images Into One PDF: Merge Photos and Reorder Pages, Free | {SITE['name']}",
+    meta="Combine or merge photos and images (JPG, PNG, WebP and more) into one PDF online for free. Put the pages in your order, then download a single file. No upload, no sign-up.",
     card="Combine Images to PDF", card_desc="Merge many images into one PDF, in your order",
     lead="Drop all your photos or scans, arrange them in the order you want, and download one PDF. Add more images any time, move pages up or down, and remove the ones you don't need. Nothing is uploaded.",
     config={"mode": "pdf", "reorder": True, "dropTitle": "Drop your images here or click to upload", "dropSub": "Add as many as you like, then put them in order. JPG, PNG, WebP, GIF, BMP, AVIF, SVG"},
@@ -470,7 +546,7 @@ def related_for(t):
         for x in ["jpg", "png", "webp"]: push(f"compress-{x}")
         push(f"{f_}-to-pdf")
     elif t["category"] == "edit":
-        for x in ["reduce-image-noise", "resize-image", "rotate-image", "flip-image", "grayscale-image"]: push(x)
+        for x in ["crop-image", "passport-photo-maker", "resize-image", "crop-image", "passport-photo-maker", "reduce-image-noise", "rotate-image", "flip-image", "grayscale-image"]: push(x)
         push("compress-jpg"); push("png-to-jpg"); push("jpg-to-png"); push("image-to-pdf")
     elif t["category"] == "pdf":
         for x in ["combine-images-to-pdf", "jpg-to-pdf", "png-to-pdf", "webp-to-pdf", "image-to-pdf"]: push(x)
@@ -514,7 +590,7 @@ SITE_JS = """<script>
 (function(){
   if(location.protocol==='file:'){var up=/\\/blog\\/[^\\/]*$/.test(location.pathname)?'../':'';[].forEach.call(document.querySelectorAll('a[href^="/"]'),function(a){var h=a.getAttribute('href');if(h.indexOf('//')===0)return;var m=h.match(/^\\/([a-z0-9\\-\\/]*)(#.*)?$/);if(m){var t=m[1]||'index';if(t===''||t.slice(-1)==='/')t+='index';a.setAttribute('href',up+t+'.html'+(m[2]||''));}});}
   var b=document.getElementById('themeBtn');if(b){b.addEventListener('click',function(){var h=document.documentElement;var dark=h.getAttribute('data-theme')==='dark'||(!h.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);var n=dark?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}});}
-  var m=document.getElementById('menuBtn'),l=document.getElementById('navLinks');if(m&&l){m.addEventListener('click',function(){l.classList.toggle('open');m.setAttribute('aria-expanded',l.classList.contains('open'));});}
+  var m=document.getElementById('menuBtn'),l=document.getElementById('navLinks');if(m&&l){m.addEventListener('click',function(){l.classList.toggle('open');m.setAttribute('aria-expanded',l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a')){l.classList.remove('open');m.setAttribute('aria-expanded','false');}});}
   var s=document.getElementById('toolSearch');if(s){var cards=[].slice.call(document.querySelectorAll('.tool-card')),cats=[].slice.call(document.querySelectorAll('.cat')),none=document.getElementById('noResults');
     s.addEventListener('input',function(){var q=s.value.trim().toLowerCase();var any=false;cards.forEach(function(c){var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1||(c.getAttribute('data-k')||'').indexOf(q)>-1;c.style.display=hit?'':'none';if(hit)any=true;});
     cats.forEach(function(c){c.style.display=[].some.call(c.querySelectorAll('.tool-card'),function(x){return x.style.display!=='none';})?'':'none';});if(none)none.style.display=any?'none':'block';});}
@@ -559,6 +635,7 @@ def social_links(cls="social"):
     return f'<div class="{cls}">' + "".join(f'<a href="{esc(v)}" target="_blank" rel="noopener" aria-label="{k}" title="{k}">{SOCIAL_ICONS.get(k, k)}</a>' for k, v in items) + "</div>"
 
 ICON = {
+    "crop": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>',
     "convert": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><rect x="3" y="11" width="7" height="6" rx="1.5"/><rect x="14" y="7" width="7" height="6" rx="1.5"/></svg>',
     "compress": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h5v5M20 10h-5V5M14 10l6-6M4 20l6-6"/></svg>',
     "resize": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M14 10l5-5M15 5h4v4M10 14l-5 5M9 19H5v-4"/></svg>',
@@ -579,12 +656,12 @@ ICON = {
 def tool_icon(t):
     m = {"compress": "compress", "pdf": "pdf"}
     if t["category"] in m: return ICON[m[t["category"]]]
-    return ICON.get({"resize-image": "resize", "rotate-image": "rotate", "flip-image": "flip", "grayscale-image": "bw", "reduce-image-noise": "layers", "favicon-generator": "favicon", "image-to-base64": "code"}.get(t["slug"], "convert"))
+    return ICON.get({"resize-image": "resize", "rotate-image": "rotate", "flip-image": "flip", "grayscale-image": "bw", "reduce-image-noise": "layers", "crop-image": "crop", "passport-photo-maker": "crop", "favicon-generator": "favicon", "image-to-base64": "code"}.get(t["slug"], "convert"))
 
 FONT_LINK = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
 
 def header(current=""):
-    links = [("index.html#convert", "Convert"), ("index.html#compress", "Compress"), ("index.html#edit", "Edit"), ("index.html#pdf", "PDF"), ("blog/index.html", "Blog"), ("index.html", "All tools")]
+    links = [("index.html#convert", "Convert"), ("index.html#compress", "Compress"), ("index.html#edit", "Edit"), ("index.html#pdf", "PDF"), ("blog/index.html", "Blog"), ("index.html#all-tools", "All tools")]
     cur = ' aria-current="page"'
     a = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in links)
     return f'''<header class="site"><div class="nav">
@@ -714,6 +791,16 @@ TOOL_EXTRA = {
          ("Text-heavy page", "234 KB to 117 KB (score 0.999, effectively identical)"), ("Bar chart", "21 KB to 15 KB (score 0.999)")],
         "png-vs-jpg-vs-webp-tested", "PNG vs JPG vs WebP, what we measured",
         "Palette compression suits screenshots, text and charts. For photographs, convert to JPG or WebP instead."),
+    "png-to-pdf": _mr("We combined five photographs saved as PNG (2,924 KB in total) into one PDF with this page, then changed the quality setting.",
+        [("Quality 90 (default)", "476 KB, 84% smaller than the PNG files"), ("Quality 70", "230 KB"), ("Quality 50", "160 KB"),
+         ("A4 page vs fit to image", "12 bytes apart; page size does not change file size"), ("Pages", "5, one per image, in the order you added them")],
+        "image-to-pdf-file-size", "how big will your image PDF be",
+        "The PDF is much smaller than the PNGs because each page is stored as a JPG. PNG transparency is filled with white."),
+    "webp-to-pdf": _mr("We combined the same five photographs saved as WebP (239 KB in total) into one PDF with this page, then changed the quality setting.",
+        [("Quality 90 (default)", "438 KB, about 1.8 times the WebP files"), ("Quality 70", "221 KB, about the same as the WebP files"), ("Quality 50", "155 KB"),
+         ("A4 page vs fit to image", "12 bytes apart; page size does not change file size")],
+        "image-to-pdf-file-size", "how big will your image PDF be",
+        "WebP is a very efficient format, so a PDF made from WebP photos is usually larger than the WebP files themselves. If the PDF has to stay small, use quality 70."),
     "jpg-to-pdf": _mr("We combined five photographs (715 KB of JPEG files in total) into one PDF at three quality settings.",
         [("Quality 90 (default)", "512 KB, 72% of the sources"), ("Quality 70", "231 KB, 32% of the sources"), ("Quality 50", "160 KB, 22% of the sources"),
          ("A4 page vs fit to image", "12 bytes apart; page size does not change file size")],
@@ -772,6 +859,34 @@ for _k, (_dims, _q) in _BIG.items():
         [("Target", f"{_k} KB or less"), ("Result", "under the limit, checked in the real page"), ("Dimensions", _dims), ("JPG quality used", _q)],
         "compress-image-to-specific-size-kb", "how to compress an image to a specific size",
         "The tool lowers quality first and shrinks pixels only when it has to.")
+
+TOOL_EXTRA["india-passport-photo"] = (
+    '<section class="section"><h2>What the Indian notices say, and what they leave out</h2>'
+    '<p>We read the Passport Seva 2.0 notices of several Indian missions in December 2026. This is what they state, and where.</p>'
+    '<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>What we found</th></tr></thead><tbody>'
+    '<tr><td>Who uploads the photo</td><td>The applicant, from 1 December 2025 (Doha, Gaborone and Bern notices)</td></tr>'
+    '<tr><td>Size and colour</td><td>630×810 pixels, in colour (Gaborone notice)</td></tr>'
+    '<tr><td>Face size</td><td>80 to 85% of the photograph (Gaborone notice)</td></tr>'
+    '<tr><td>Background</td><td>White, or uniform and preferably white, depending on the mission</td></tr>'
+    '<tr><td>File size</td><td>Not more than 250 KB in the Bern and Kuwait notices. Not stated in the Gaborone and Doha notices we read</td></tr>'
+    '<tr><td>Printed size in mm</td><td>Not stated in the notices we read for the digital upload</td></tr>'
+    '</tbody></table></div>'
+    '<p>Missions word these differently and rules change, so use the notice for your own application. Sources and the reasoning behind each line: <a href="/blog/indian-passport-photo-size">Indian passport photo size guide</a>.</p></section>')
+TOOL_EXTRA["crop-photo-to-print-size"] = (
+    '<section class="section"><h2>Print sizes and the pixels they need</h2>'
+    '<p>Every size here is saved at 300 DPI, which is the inches multiplied by 300. The last column shows how much of a 3:2 camera photo is kept when it is cropped to that shape.</p>'
+    '<div class="table-wrap"><table><thead><tr><th>Print size</th><th>Pixels</th><th>Centimetres</th><th>Kept from a 3:2 photo</th></tr></thead><tbody>'
+    '<tr><td>2×3 in</td><td>600×900</td><td>5.1×7.6</td><td>100%</td></tr>'
+    '<tr><td>2.5×3.5 in (wallet)</td><td>750×1050</td><td>6.4×8.9</td><td>93%</td></tr>'
+    '<tr><td>4×6 in</td><td>1200×1800</td><td>10.2×15.2</td><td>100%</td></tr>'
+    '<tr><td>5×7 in</td><td>1500×2100</td><td>12.7×17.8</td><td>93%</td></tr>'
+    '<tr><td>8×10 in</td><td>2400×3000</td><td>20.3×25.4</td><td>83%</td></tr>'
+    '<tr><td>11×14 in</td><td>3300×4200</td><td>27.9×35.6</td><td>85%</td></tr>'
+    '</tbody></table></div>'
+    '<p>A phone photo is 4:3, so a 4×6 print removes about 11% of it. Shops also disagree about what "wallet size" means. Details and sources: <a href="/blog/photo-print-sizes-inches-cm-pixels">photo print sizes in inches, cm and pixels</a>.</p></section>')
+
+import pair_extra as _pe
+TOOL_EXTRA.update(_pe.BLOCKS)
 
 def tool_page(t):
     cat_name = dict((c[0], c[1]) for c in CATEGORIES)[t["category"]]
@@ -885,7 +1000,8 @@ def home_page():
       <div class="pill-badge"><span class="dot">{ck}</span>{len(TOOLS)} free tools · no upload · no sign-up</div>
       <h1>Every image tool you need.<br><span class="grad">Private by design.</span></h1>
       <p class="sub">Convert, compress, resize and turn images into PDFs — instantly, in your browser. Your files never leave your device, because there is no server to send them to.</p>
-      <div class="hero-actions"><a class="btn btn-primary btn-lg" href="#convert">Browse all tools {ICON["arrow"]}</a><a class="btn btn-secondary btn-lg" href="compress-png.html">Compress a PNG</a></div>
+      <div class="hero-actions"><a class="btn btn-primary btn-lg" href="#all-tools">Browse all tools {ICON["arrow"]}</a><a class="btn btn-secondary btn-lg" href="compress-png.html">Compress a PNG</a></div>
+      <div class="chips hero-chips" aria-label="Popular tools"><a href="compress-image-to-100kb.html">Compress to 100 KB</a><a href="compress-image-to-50kb.html">Compress to 50 KB</a><a href="combine-images-to-pdf.html">Merge images into one PDF</a><a href="passport-photo-maker.html">Passport size photo</a><a href="crop-image.html">Crop image</a><a href="resize-image.html">Resize image</a></div>
       <div class="hero-proof"><span>{ck} No file limits</span><span>{ck} Batch + ZIP download</span><span>{ck} Runs in your browser</span><span>{ck} Free forever</span></div>
     </div>
     <div class="hero-tool"><span class="tool-label">Live demo</span><div class="tool-shell"><div id="tool" data-config='{hero_cfg}'></div></div></div>
@@ -904,7 +1020,7 @@ def home_page():
     <section class="block"><div class="block-head"><div><div class="eyebrow">Convert anything</div><h2>Every conversion, one grid</h2><p class="sub">Pick your source format on the left and the format you need across the top. {len(CONVERSIONS)} conversions, all in your browser.</p></div></div>
       {matrix}</section>
 
-    <section class="block" style="padding-top:56px"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="toolSearch" type="search" placeholder="Search all tools — “webp to png”, “compress”, “pdf”…" aria-label="Search tools"></div></section>
+    <section class="block" id="all-tools" style="padding-top:56px"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="toolSearch" type="search" placeholder="Search all tools — “webp to png”, “compress”, “pdf”…" aria-label="Search tools"></div></section>
     {blocks}
     <p class="no-results" id="noResults">No tool matches that search.</p>
 
@@ -936,15 +1052,15 @@ def home_page():
          "email": SITE["contact_email"], "sameAs": [v for v in SITE.get("social", {}).values() if v], "founder": author_person_ld()},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}} for q, a in faq]},
     ]
-    return page_shell(title=f'{SITE["name"]} — Free Online Image Converter & Compressor',
+    return page_shell(title=f'{SITE["name"]} — Free Image Converter & Compressor, No Upload',
                       meta=f"{len(TOOLS)} free image tools that run in your browser: convert PNG, JPG, WebP, GIF, BMP, AVIF, SVG; compress; resize; image to PDF; favicon. No upload, no sign-up.",
-                      path="index.html", body=body, jsonld=jsonld, current="index.html", engine=True)
+                      path="index.html", body=body, jsonld=jsonld, current="index.html#all-tools", engine=True)
 
 def author_path(): return f'author/{SITE["author"]["slug"]}.html'
 def author_url(): return f'{SITE["domain"]}/author/{SITE["author"]["slug"]}'
 def author_same_as():
     A = SITE["author"]
-    return [u for u in (A.get("website"), A.get("linkedin"), A.get("github")) if u]
+    return [u for u in (A.get("website"), A.get("linkedin"), A.get("github"), A.get("devto")) if u]
 def author_person_ld(full=False):
     A = SITE["author"]
     p = {"@type": "Person", "@id": author_url() + "#person", "name": A["name"], "url": author_url(), "sameAs": author_same_as()}
@@ -965,7 +1081,7 @@ def author_page():
     A, n = SITE["author"], SITE["name"]
     arts = site_articles()
     initials = "".join(w[0] for w in A["name"].split()[:2]).upper()
-    links = [("Website", A.get("website")), ("LinkedIn", A.get("linkedin")), ("GitHub", A.get("github"))]
+    links = [("Website", A.get("website")), ("LinkedIn", A.get("linkedin")), ("GitHub", A.get("github")), ("DEV Community", A.get("devto"))]
     links_html = "".join(f'<a class="btn btn-secondary" href="{esc(u)}" target="_blank" rel="me noopener">{k}</a>' for k, u in links if u)
     cards = "".join(post_card(a, show_date=True) for a in arts)
     body = f'''<main><div class="container" style="max-width:900px">
@@ -976,7 +1092,7 @@ def author_page():
   <div class="prose-body" style="max-width:72ch">
     <h2>About {esc(A["name"])}</h2>
     <p>{esc(A["name"])} is an independent web developer. He designs, builds and maintains {n}, a set of free image tools that run entirely in the browser. It started as a small converter built for his own use, after getting tired of image tools that uploaded files to a server, added a watermark, or hid the download behind a sign-up.</p>
-    <p>{n} is open source under the MIT licence, so the code behind every claim on this site can be read and checked on <a href="{esc(SITE["repo"])}" target="_blank" rel="noopener">GitHub</a>. He has also written up how the PNG compressor works on DEV Community and in the article <a href="blog/png-compressor-vanilla-javascript.html">How I wrote a PNG compressor in plain JavaScript</a>.</p>
+    <p>{n} is open source under the MIT licence, so the code behind every claim on this site can be read and checked on <a href="{esc(SITE["repo"])}" target="_blank" rel="noopener">GitHub</a>. He also writes about how the tools work on <a href="{esc(A.get('devto'))}" target="_blank" rel="me noopener">DEV Community</a>: <a href="https://dev.to/ihtisham130/writing-a-real-png-compressor-in-vanilla-javascript-no-wasm-no-libraries-2amn" target="_blank" rel="noopener">writing a PNG compressor in vanilla JavaScript</a> (also on this blog as <a href="blog/png-compressor-vanilla-javascript.html">How I wrote a PNG compressor in plain JavaScript</a>) and <a href="https://dev.to/ihtisham130/chromes-lossless-webp-was-bigger-than-png-i-swapped-in-libwebp-wasm-and-measured-the-difference-2i5n" target="_blank" rel="noopener">why Chrome's lossless WebP was bigger than PNG</a> (measured in <a href="blog/webp-vs-png.html">WebP vs PNG</a>).</p>
     <h2>What he writes about</h2>
     <p>The articles on this blog cover image formats (PNG, JPG, WebP and AVIF), compressing images and getting them under a size limit, resizing, combining images into PDFs, favicons, and how online image converters handle your files. Where an article gives numbers, they come from tests described in the article itself.</p>
     <h2>How the numbers in the articles are produced</h2>
@@ -1011,7 +1127,7 @@ def static_pages():
         ("Open source", (f"<p>{n} is open source under the MIT licence. The complete source — the static-site generator, the client-side image engine and the test suite — is on <a href='{SITE['repo']}' target='_blank' rel='noopener'>GitHub</a>.</p><p>That means the privacy claim above is not something you have to take on trust. You can read exactly what the code does, check that there is no upload endpoint anywhere in it, and run the whole site yourself if you want to.</p>") if SITE.get("repo") else ""),
         ("How it's funded", "<p>The site is supported by ads. There's no premium tier, no sign-up, no watermark, and no limit on how many files you process.</p>"),
         # TODO: replace the paragraph below with something real and specific about you — it helps both AdSense review and search engines.
-        ("Who makes it", f"<p>{n} is designed, built and maintained by <a href='author/ihtisham-khalil.html'>Ihtisham Khalil</a> (<a href='https://ihtishamkhalil.com/' target='_blank' rel='noopener'>website</a>), an independent web developer. It started as a small converter built for personal use, after getting tired of image tools that either uploaded files to a server, added a watermark, or hid the download behind a sign-up. Every tool here is added and tested by hand, and the whole site runs on a single shared engine so a fix in one place fixes every tool.</p><p>Questions, bug reports and format requests are welcome at <a href='mailto:{e}'>{e}</a>.</p>"),
+        ("Who makes it", f"<p>{n} is designed, built and maintained by <a href='author/ihtisham-khalil.html'>Ihtisham Khalil</a> (<a href='https://ihtishamkhalil.com/' target='_blank' rel='noopener'>website</a>), an independent web developer. It started as a small converter built for personal use, after getting tired of image tools that either uploaded files to a server, added a watermark, or hid the download behind a sign-up. Every tool here is added and tested by hand, and the whole site runs on a single shared engine so a fix in one place fixes every tool.</p><p>He also writes about how the tools are built on <a href='https://dev.to/ihtisham130' target='_blank' rel='noopener'>DEV Community</a>.</p><p>Questions, bug reports and format requests are welcome at <a href='mailto:{e}'>{e}</a>.</p>"),
     ])
     c = SITE.get("contact", {}); rows = [("Email", f"<a href='mailto:{e}'>{e}</a>")]
     if c.get("phone"): rows.append(("Phone", f"<a href='tel:{c['phone'].replace(' ', '')}'>{esc(c['phone'])}</a>"))

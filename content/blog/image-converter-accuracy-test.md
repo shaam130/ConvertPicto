@@ -25,6 +25,8 @@ This page shows the results, so you know what each conversion actually guarantee
 - **Lossy targets (JPG and WebP) moved each channel by 1.4 to 3.9 levels on average** (out of 255), with PSNR between 25.8 and 39.9 dB. That is expected: JPG and WebP discard detail, and these test images are deliberately harsh on lossy codecs.
 - **SVG sources rendered at 1024 pixels wide** when the file has no explicit size, keeping the aspect ratio. Without that step browsers use 300 x 150. We explain why in [our write-up on building the PNG encoder](/blog/png-compressor-vanilla-javascript).
 
+You can run any of these pairs yourself, for example [BMP to JPG](/bmp-to-jpg), [JPG to BMP](/jpg-to-bmp), [SVG to ICO](/svg-to-ico) or [WebP to ICO](/webp-to-ico). Each tool page lists the sizes we measured for that pair.
+
 ## All 28 conversions
 
 | Conversion | Output size (bytes) | Correct file type | Result |

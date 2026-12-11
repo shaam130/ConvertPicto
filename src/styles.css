@@ -422,3 +422,28 @@ footer.site { border-top: 1px solid var(--border); background: var(--bg-2); marg
   .page-btn { flex-basis: 32px; width: 32px; height: 32px; }
   .page-no { flex-basis: 16px; }
 }
+
+.hero-chips{margin-top:18px}
+
+/* Crop tool */
+.crop-panel{margin:16px 0;padding:14px;border:1px solid var(--border);border-radius:var(--radius, 14px);background:var(--surface)}
+.crop-stage{display:flex;justify-content:center;background:repeating-conic-gradient(#0000000d 0 25%,#0000 0 50%) 50%/16px 16px;border-radius:10px;padding:8px}
+.crop-wrap{position:relative;display:inline-block;overflow:hidden;line-height:0;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.crop-img{display:block;max-width:100%;max-height:70vh;height:auto;width:auto;border-radius:4px;-webkit-user-drag:none}
+.crop-box{position:absolute;box-sizing:border-box;border:2px solid #fff;outline:1px solid #0008;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.crop-box:focus-visible{outline:3px solid var(--accent)}
+.crop-box::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff6,#fff6) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat}
+.crop-h{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--accent);border-radius:3px;box-sizing:border-box}
+.crop-h::after{content:"";position:absolute;inset:-10px}
+.crop-h-nw{left:0;top:0;cursor:nwse-resize}.crop-h-ne{right:0;top:0;cursor:nesw-resize}
+.crop-h-sw{left:0;bottom:0;cursor:nesw-resize}.crop-h-se{right:0;bottom:0;cursor:nwse-resize}
+.crop-face{position:absolute;left:25%;right:25%;top:12%;bottom:24%;border:2px dashed #ffd84d;border-radius:50%;pointer-events:none}
+.crop-face[hidden]{display:none}
+.crop-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px;font-size:.88rem}
+.crop-info{font-weight:600;flex:1 1 220px}
+@media (max-width:640px){.crop-panel{padding:10px}.crop-h{width:18px;height:18px}}
+#cropPreset{width:100%;max-width:360px;min-width:0;text-overflow:ellipsis}
+#cropUnit{max-width:100%}
+#all-tools,#convert,#compress,#edit,#pdf{scroll-margin-top:76px}
+.measure-notes h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+.measure-notes p { margin: 0 0 8px; }

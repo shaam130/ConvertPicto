@@ -5,7 +5,7 @@ description: Online forms often reject photos over 20, 50 or 100 KB. Here is how
 excerpt: Tested on real photos: what a 20, 50, 100, 200 or 500 KB limit does to quality and dimensions, and how to avoid a blurry result.
 date: 2026-10-24
 keyword: compress image to 50kb
-tools: compress-image-to-50kb, compress-image-to-20kb, compress-image-to-100kb, resize-image
+tools: compress-image-to-50kb, compress-image-to-20kb, compress-image-to-100kb, compress-image-to-200kb, compress-image-to-500kb, resize-image
 ---
 
 Job applications, exam registrations, visa portals and bank KYC forms all love a hard file-size limit: "photo must be between 20 and 50 KB", "document under 100 KB". Your phone photo is probably 2 to 5 MB, so it will not upload as it is. This guide shows how to get under the limit with the least damage, using numbers from our own tests.
@@ -70,5 +70,6 @@ Passport photos, signatures and ID cards are exactly the files you do not want o
 :::tool compress-image-to-50kb|Compress to 50 KB:::
 :::tool compress-image-to-100kb|Compress to 100 KB:::
 :::tool compress-image-to-200kb|Compress to 200 KB:::
+:::tool compress-image-to-500kb|Compress to 500 KB:::
 
 :::note Caveat: the large photo is a simulation made from a real photograph, and the five photos are small. Real phone photos vary; the tool reports the dimensions and quality it used for every file, so you can check your own result.:::
